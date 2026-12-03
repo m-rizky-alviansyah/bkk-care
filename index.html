@@ -4,17 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f5f8fc">
-  <title>BKK-Care — PC Health Notifier</title>
+  <title>BKK-Care — Portal Karyawan</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: { sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"] },
-          colors: {
-            navy: { 950: "#10213f", 900: "#17325c", 800: "#214779" },
-            sky: { 450: "#39a7e8" }
-          },
+          colors: { navy: { 950: "#10213f", 900: "#17325c", 800: "#214779" } },
           boxShadow: {
             soft: "0 12px 35px rgba(27, 55, 94, .07)",
             card: "0 4px 18px rgba(27, 55, 94, .05)"
@@ -27,8 +24,8 @@
   <style>
     body { background: #f5f8fc; }
     input[type="checkbox"] { accent-color: #2563eb; }
-    .tab-button[aria-selected="true"] { color: #17325c; background: white; box-shadow: 0 2px 8px rgba(27,55,94,.08); }
     .check-row:has(input:checked) .check-icon { color: #2563eb; background: #eff6ff; border-color: #bfdbfe; }
+    dialog::backdrop { background: rgb(15 23 42 / 45%); backdrop-filter: blur(3px); }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
   </style>
 </head>
@@ -40,36 +37,26 @@
           <span class="grid h-11 w-11 place-items-center rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-600/20">
             <svg viewBox="0 0 24 24" fill="none" class="h-6 w-6" aria-hidden="true"><path d="M12 3.5 19 6v5.3c0 4.5-2.9 7.7-7 9.2-4.1-1.5-7-4.7-7-9.2V6l7-2.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.8 12.1h2l1.2-2.4 1.4 4.6 1.1-2.2h1.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </span>
-          <span>
-            <span class="block text-lg font-bold tracking-tight text-navy-950">BKK-Care</span>
-            <span class="block text-xs font-medium text-slate-500">PC Health Notifier</span>
-          </span>
+          <span><span class="block text-lg font-bold tracking-tight text-navy-950">BKK-Care</span><span class="block text-xs font-medium text-slate-500">PC Health Notifier</span></span>
         </a>
         <div class="flex items-center gap-3">
-          <span class="hidden text-right sm:block">
-            <span class="block text-sm font-semibold text-slate-700">Layanan IT Internal</span>
-            <span class="block text-xs text-slate-500">BKK — Bantuan selalu dekat</span>
-          </span>
-          <span class="grid h-10 w-10 place-items-center rounded-full bg-blue-50 text-sm font-bold text-blue-700" aria-hidden="true">IT</span>
+          <div class="hidden text-right sm:block"><span class="block text-sm font-semibold text-slate-700">Layanan IT Internal</span><span id="profile-summary" class="block text-xs text-slate-500">Profil belum diatur</span></div>
+          <button id="open-profile" type="button" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-blue-700 transition hover:bg-blue-50 focus:outline-none focus:ring-4 focus:ring-blue-500/10" aria-haspopup="dialog">
+            <span class="grid h-7 w-7 place-items-center rounded-full bg-blue-50 text-xs font-bold">PC</span><span class="hidden sm:inline">Profil saya</span>
+          </button>
         </div>
       </div>
     </header>
 
     <main class="mx-auto max-w-7xl px-4 pb-12 pt-7 sm:px-6 sm:pt-10 lg:px-8">
       <div id="connection-notice" class="mb-5 hidden rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800" role="alert" aria-live="polite"></div>
-      <section class="mb-7 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-        <div>
-          <p id="today-date" class="mb-2 text-sm font-semibold text-blue-700"></p>
-          <h1 class="text-3xl font-bold tracking-tight text-navy-950 sm:text-4xl">Selamat pagi, rekan kerja <span aria-hidden="true">☀️</span></h1>
-          <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">Rawat PC-mu sebentar hari ini, supaya pekerjaan berjalan lancar sepanjang hari.</p>
-        </div>
-        <div class="inline-flex w-fit items-center gap-1 rounded-xl bg-slate-200/70 p-1" role="tablist" aria-label="Pilih tampilan">
-          <button class="tab-button rounded-lg px-4 py-2.5 text-sm font-semibold text-slate-500 transition" id="employee-tab" type="button" role="tab" aria-selected="true" aria-controls="employee-view">Karyawan</button>
-          <button class="tab-button rounded-lg px-4 py-2.5 text-sm font-semibold text-slate-500 transition" id="admin-tab" type="button" role="tab" aria-selected="false" aria-controls="admin-view">Dashboard IT</button>
-        </div>
+      <section class="mb-7">
+        <p id="today-date" class="mb-2 text-sm font-semibold text-blue-700"></p>
+        <h1 class="text-3xl font-bold tracking-tight text-navy-950 sm:text-4xl">Selamat pagi, rekan kerja <span aria-hidden="true">☀️</span></h1>
+        <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">Rawat PC-mu sebentar hari ini, supaya pekerjaan berjalan lancar sepanjang hari.</p>
       </section>
 
-      <section id="employee-view" role="tabpanel" aria-labelledby="employee-tab">
+      <section>
         <div class="mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-navy-900 via-blue-800 to-blue-600 p-6 text-white shadow-soft sm:p-8">
           <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div class="max-w-2xl">
@@ -77,107 +64,61 @@
               <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">PC siap, kerja makin nyaman.</h2>
               <p class="mt-2 text-sm leading-6 text-blue-100 sm:text-base">Luangkan beberapa menit untuk perawatan ringan dan pastikan perangkatmu selalu dalam kondisi prima.</p>
               <div class="mt-5 grid gap-3 text-sm sm:grid-cols-2">
-                <div class="flex items-start gap-3 rounded-xl bg-white/10 p-3.5">
-                  <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white/15 text-lg" aria-hidden="true">🛠️</span>
-                  <span><strong class="block font-semibold text-white">Jadwal maintenance</strong><span id="maintenance-schedule" class="mt-0.5 block text-blue-100">Jumat, 16.00–17.00 · Ruang kerja</span></span>
-                </div>
-                <div class="flex items-start gap-3 rounded-xl bg-white/10 p-3.5">
-                  <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white/15 text-lg" aria-hidden="true">💡</span>
-                  <span><strong class="block font-semibold text-white">Tips PC hari ini</strong><span id="daily-tip" class="mt-0.5 block text-blue-100">Simpan pekerjaan sebelum restart PC.</span></span>
-                </div>
+                <div class="flex items-start gap-3 rounded-xl bg-white/10 p-3.5"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white/15 text-lg" aria-hidden="true">🛠️</span><span><strong class="block font-semibold text-white">Jadwal maintenance</strong><span id="maintenance-schedule" class="mt-0.5 block text-blue-100">Memuat jadwal…</span></span></div>
+                <div class="flex items-start gap-3 rounded-xl bg-white/10 p-3.5"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white/15 text-lg" aria-hidden="true">💡</span><span><strong class="block font-semibold text-white">Tips PC hari ini</strong><span id="daily-tip" class="mt-0.5 block text-blue-100">Memuat tips…</span></span></div>
               </div>
             </div>
-            <div class="hidden shrink-0 sm:block" aria-hidden="true">
-              <div class="grid h-36 w-36 place-items-center rounded-full border border-white/15 bg-white/10">
-                <svg viewBox="0 0 100 100" fill="none" class="h-24 w-24 text-white/90"><rect x="17" y="18" width="66" height="48" rx="6" stroke="currentColor" stroke-width="4"/><path d="M39 82h22M50 66v16" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="m38 42 8 8 17-18" stroke="#7dd3fc" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </div>
-            </div>
+            <div class="hidden shrink-0 sm:block" aria-hidden="true"><div class="grid h-36 w-36 place-items-center rounded-full border border-white/15 bg-white/10"><svg viewBox="0 0 100 100" fill="none" class="h-24 w-24 text-white/90"><rect x="17" y="18" width="66" height="48" rx="6" stroke="currentColor" stroke-width="4"/><path d="M39 82h22M50 66v16" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="m38 42 8 8 17-18" stroke="#7dd3fc" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
           </div>
         </div>
 
         <div class="grid gap-6 lg:grid-cols-[1.05fr_.95fr]">
           <section class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-card sm:p-7" aria-labelledby="checklist-title">
             <div class="flex items-start justify-between gap-4">
-              <div>
-                <p class="text-xs font-bold uppercase tracking-[.14em] text-blue-600">Rutinitas harian</p>
-                <h2 id="checklist-title" class="mt-1 text-xl font-bold text-navy-950">Checklist perawatan PC</h2>
-                <p class="mt-1 text-sm text-slate-500">Progres tersimpan otomatis di perangkat ini.</p>
-              </div>
-              <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-700" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" class="h-5 w-5"><path d="M9 5h10M9 12h10M9 19h10M4.5 5.5l1 1 2-2M4.5 12.5l1 1 2-2M4.5 19.5l1 1 2-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </span>
+              <div><p class="text-xs font-bold uppercase tracking-[.14em] text-blue-600">Rutinitas harian</p><h2 id="checklist-title" class="mt-1 text-xl font-bold text-navy-950">Checklist perawatan PC</h2><p class="mt-1 text-sm text-slate-500">Progres tersimpan otomatis di perangkat ini.</p></div>
+              <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-700" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" class="h-5 w-5"><path d="M9 5h10M9 12h10M9 19h10M4.5 5.5l1 1 2-2M4.5 12.5l1 1 2-2M4.5 19.5l1 1 2-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             </div>
-            <div id="progress-container" class="mt-5 h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="Progres checklist" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
-              <div id="progress-bar" class="h-full rounded-full bg-blue-600 transition-all duration-500" style="width:0%"></div>
-            </div>
-            <p id="progress-text" class="mt-2 text-xs font-medium text-slate-500">0 dari 4 tugas selesai</p>
+            <div id="progress-container" class="mt-5 h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="Progres checklist" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><div id="progress-bar" class="h-full rounded-full bg-blue-600 transition-all duration-500" style="width:0%"></div></div>
+            <p id="progress-text" class="mt-2 text-xs font-medium text-slate-500">0 tugas selesai</p>
             <div id="checklist-items" class="mt-4 divide-y divide-slate-100"></div>
           </section>
 
           <div class="space-y-6">
-            <section id="health-card" class="rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-5 shadow-card sm:p-6" aria-labelledby="health-title" aria-live="polite">
-              <div class="flex items-center justify-between gap-3">
-                <div>
-                  <p class="text-xs font-bold uppercase tracking-[.14em] text-slate-500">Kondisi perangkat</p>
-                  <h2 id="health-title" class="mt-1 text-xl font-bold text-navy-950">Status kesehatan PC</h2>
-                </div>
-                <span id="health-icon" class="grid h-12 w-12 place-items-center rounded-2xl bg-emerald-100 text-2xl" aria-hidden="true">✓</span>
-              </div>
-              <div class="mt-5 flex items-center gap-3">
-                <span id="health-dot" class="h-3 w-3 rounded-full bg-emerald-500"></span>
-                <span id="health-status" class="text-2xl font-bold text-emerald-700">Sehat</span>
-              </div>
-              <p id="health-message" class="mt-2 text-sm leading-6 text-slate-600">Selesaikan checklist hari ini untuk menjaga PC tetap prima.</p>
+            <section id="health-card" class="rounded-3xl border border-rose-200 bg-gradient-to-br from-rose-50 to-white p-5 shadow-card sm:p-6" aria-labelledby="health-title" aria-live="polite">
+              <div class="flex items-center justify-between gap-3"><div><p class="text-xs font-bold uppercase tracking-[.14em] text-slate-500">Kondisi perangkat</p><h2 id="health-title" class="mt-1 text-xl font-bold text-navy-950">Status kesehatan PC</h2></div><span id="health-icon" class="grid h-12 w-12 place-items-center rounded-2xl bg-rose-100 text-2xl text-rose-700" aria-hidden="true">!</span></div>
+              <div class="mt-5 flex items-center gap-3"><span id="health-dot" class="h-3 w-3 rounded-full bg-rose-500"></span><span id="health-status" class="text-2xl font-bold text-rose-700">Bermasalah</span></div>
+              <p id="health-message" class="mt-2 text-sm leading-6 text-slate-600">Checklist perawatan masih minim. Mulai periksa kondisi PC-mu hari ini.</p>
             </section>
 
             <section class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-card sm:p-6" aria-labelledby="report-title">
               <div class="flex items-start gap-3">
                 <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-50 text-amber-600" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" class="h-5 w-5"><path d="M12 8v4m0 4h.01M10.3 4.7 2.9 17.5A1.7 1.7 0 0 0 4.4 20h15.2a1.7 1.7 0 0 0 1.5-2.5L13.7 4.7a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                <div><h2 id="report-title" class="text-lg font-bold text-navy-950">Ada kendala?</h2><p class="mt-0.5 text-sm text-slate-500">Laporkan ke tim IT, kami siap membantu.</p></div>
+                <div class="min-w-0 flex-1"><h2 id="report-title" class="text-lg font-bold text-navy-950">Ada kendala?</h2><p class="mt-0.5 text-sm text-slate-500">Laporkan ke tim IT, kami siap membantu.</p><div class="mt-3 flex flex-wrap items-center gap-2"><span id="reporter-summary" class="text-xs font-medium text-slate-600">Lengkapi profil sebelum melapor.</span><button id="edit-profile" type="button" class="text-xs font-semibold text-blue-700 hover:text-blue-800">Ubah profil</button></div></div>
               </div>
               <form id="report-form" class="mt-5 space-y-4">
-                <div class="grid gap-4 sm:grid-cols-2">
-                  <label class="block"><span class="mb-1.5 block text-xs font-semibold text-slate-700">Nama</span><input name="name" required maxlength="80" autocomplete="name" placeholder="Nama lengkap" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"></label>
-                  <label class="block"><span class="mb-1.5 block text-xs font-semibold text-slate-700">Nomor PC</span><input name="pcNumber" required maxlength="30" autocomplete="off" placeholder="Contoh: PC-042" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"></label>
-                </div>
-                <label class="block"><span class="mb-1.5 block text-xs font-semibold text-slate-700">Keluhan</span><textarea name="issue" required maxlength="500" rows="3" placeholder="Ceritakan kendala yang kamu alami..." class="w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"></textarea></label>
-                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <p id="form-message" class="min-h-5 text-xs text-slate-500" role="status" aria-live="polite">Laporan dikirim ke Supabase saat koneksi tersedia.</p>
-                  <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-600/20 transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/20">
-                    Kirim laporan <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" aria-hidden="true"><path d="m21 3-7.5 18-3.6-7.9L2 9.5 21 3Zm0 0L10 13.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                  </button>
-                </div>
+                <label class="block"><span class="mb-1.5 block text-xs font-semibold text-slate-700">Keluhan</span><textarea name="issue" required maxlength="500" rows="4" placeholder="Ceritakan kendala yang kamu alami..." class="w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"></textarea></label>
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><p id="form-message" class="min-h-5 text-xs text-slate-500" role="status" aria-live="polite">Laporan dikirim ke Supabase saat koneksi tersedia.</p><button type="submit" class="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-600/20 transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/20">Kirim laporan <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" aria-hidden="true"><path d="m21 3-7.5 18-3.6-7.9L2 9.5 21 3Zm0 0L10 13.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
               </form>
             </section>
           </div>
         </div>
       </section>
 
-      <section id="admin-view" class="hidden" role="tabpanel" aria-labelledby="admin-tab">
-        <div class="mb-6 rounded-3xl bg-gradient-to-br from-navy-900 to-blue-700 p-6 text-white shadow-soft sm:p-8">
-          <p class="text-xs font-bold uppercase tracking-[.15em] text-blue-200">Pusat bantuan</p>
-          <div class="mt-2 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-            <div><h2 class="text-2xl font-bold tracking-tight sm:text-3xl">Dashboard IT Admin</h2><p class="mt-2 text-sm text-blue-100">Pantau laporan kendala dan tindak lanjuti kebutuhan karyawan.</p></div>
-            <div class="flex gap-3">
-              <div class="min-w-24 rounded-2xl bg-white/10 px-4 py-3"><span id="open-count" class="block text-2xl font-bold">0</span><span class="text-xs text-blue-100">Perlu ditangani</span></div>
-              <div class="min-w-24 rounded-2xl bg-white/10 px-4 py-3"><span id="done-count" class="block text-2xl font-bold">0</span><span class="text-xs text-blue-100">Selesai</span></div>
-            </div>
-          </div>
-        </div>
-        <section class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-card sm:p-7" aria-labelledby="incoming-title">
-          <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-            <div><p class="text-xs font-bold uppercase tracking-[.14em] text-blue-600">Inbox laporan</p><h2 id="incoming-title" class="mt-1 text-xl font-bold text-navy-950">Laporan kendala masuk</h2></div>
-            <span id="report-summary" class="w-fit rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700">0 laporan</span>
-          </div>
-          <div id="report-list" class="mt-5 space-y-3"></div>
-        </section>
-      </section>
-      <footer class="mt-9 flex flex-col items-center justify-between gap-2 border-t border-slate-200 pt-5 text-xs text-slate-500 sm:flex-row">
-        <span>© <span id="current-year"></span> BKK-Care · Dukungan IT Internal</span>
-        <span id="storage-mode">Menghubungkan ke Supabase…</span>
-      </footer>
+      <footer class="mt-9 flex flex-col items-center justify-between gap-2 border-t border-slate-200 pt-5 text-xs text-slate-500 sm:flex-row"><span>© <span id="current-year"></span> BKK-Care · Portal Karyawan</span><span id="storage-mode">Menghubungkan ke Supabase…</span></footer>
     </main>
   </div>
+
+  <dialog id="profile-dialog" class="w-[calc(100%-2rem)] max-w-lg rounded-3xl border-0 p-0 shadow-2xl">
+    <section class="p-6 sm:p-8" aria-labelledby="profile-title">
+      <div class="flex items-start justify-between gap-4"><div><p class="text-xs font-bold uppercase tracking-[.14em] text-blue-600">Profil perangkat</p><h2 id="profile-title" class="mt-1 text-xl font-bold text-navy-950">Data karyawan</h2><p class="mt-1 text-sm text-slate-500">Disimpan hanya di browser perangkat ini.</p></div><button id="close-profile" type="button" class="grid h-9 w-9 place-items-center rounded-lg text-slate-500 hover:bg-slate-100" aria-label="Tutup dialog">✕</button></div>
+      <form id="profile-form" class="mt-6 space-y-4">
+        <label class="block"><span class="mb-1.5 block text-xs font-semibold text-slate-700">Nama</span><input name="name" required maxlength="80" autocomplete="name" placeholder="Nama lengkap" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"></label>
+        <label class="block"><span class="mb-1.5 block text-xs font-semibold text-slate-700">Nomor PC</span><input name="pcNumber" required maxlength="30" autocomplete="off" placeholder="Contoh: PC-042" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"></label>
+        <p id="profile-message" class="min-h-5 text-xs text-rose-600" role="status" aria-live="polite"></p>
+        <div class="flex justify-end gap-3"><button id="cancel-profile" type="button" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Batal</button><button type="submit" class="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-600/20 hover:bg-blue-700">Simpan profil</button></div>
+      </form>
+    </section>
+  </dialog>
 
   <script>
     (() => {
@@ -185,34 +126,25 @@
       const SUPABASE_KEY = "sb_publishable_Z18oiVWCoNvpkbEccmi2Kg_JXyzYUlw";
       const CHECKLIST_KEY = "bkk-care-checklist-v1";
       const SETTINGS_CACHE_KEY = "bkk-care-settings-cache-v1";
-      const REPORTS_CACHE_KEY = "bkk-care-reports-v1";
       const PROFILE_KEY = "bkk-care-profile-v1";
+      const LOCAL_REPORTS_KEY = "bkk-care-reports-v1";
       const DEFAULT_SETTINGS = {
         jadwal: "Jumat, 16.00–17.00 · Ruang kerja",
         tips: "Simpan pekerjaan sebelum restart PC.",
         checklist_items: ["Restart PC", "Cek Windows Update", "Bersihkan Recycle Bin", "Cek Storage"]
       };
+      const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+      const notice = document.getElementById("connection-notice");
       const checklistContainer = document.getElementById("checklist-items");
       const progressBar = document.getElementById("progress-bar");
       const progressContainer = document.getElementById("progress-container");
-      const progressText = document.getElementById("progress-text");
-      const healthCard = document.getElementById("health-card");
-      const healthStatus = document.getElementById("health-status");
-      const healthMessage = document.getElementById("health-message");
-      const healthIcon = document.getElementById("health-icon");
-      const healthDot = document.getElementById("health-dot");
-      const reportList = document.getElementById("report-list");
-      const form = document.getElementById("report-form");
-      const nameInput = form.elements.namedItem("name");
-      const pcNumberInput = form.elements.namedItem("pcNumber");
-      const notice = document.getElementById("connection-notice");
+      const profileDialog = document.getElementById("profile-dialog");
+      const profileForm = document.getElementById("profile-form");
+      const reportForm = document.getElementById("report-form");
       const fallbackReasons = new Set();
-      const supabaseClient = window.supabase
-        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
-        : null;
-      let checkboxes = [];
-      let reports = readLocalReports();
-      let reportsRemoteAvailable = Boolean(supabaseClient);
+      let checklistInputs = [];
+      let profile = readJson(PROFILE_KEY, {});
+      let reportRemoteAvailable = Boolean(supabaseClient);
 
       document.getElementById("today-date").textContent = new Intl.DateTimeFormat("id-ID", {
         weekday: "long", day: "numeric", month: "long", year: "numeric"
@@ -224,17 +156,7 @@
         return value ? JSON.parse(value) : fallback;
       }
 
-      function readLocalReports() {
-        try {
-          const stored = readJson(REPORTS_CACHE_KEY, []);
-          return Array.isArray(stored) ? stored : [];
-        } catch (error) {
-          console.error("Cache laporan lokal tidak dapat dibaca:", error);
-          return [];
-        }
-      }
-
-      function showFallback(reason, error) {
+      function displayFallback(reason, error) {
         fallbackReasons.add(reason);
         if (error) console.error("Supabase " + reason + " gagal:", error);
         notice.textContent = "Koneksi Supabase untuk " + Array.from(fallbackReasons).join(" dan ") + " gagal. Data fallback lokal digunakan pada perangkat ini.";
@@ -248,87 +170,15 @@
           notice.classList.add("hidden");
           notice.textContent = "";
           document.getElementById("storage-mode").textContent = "Data terhubung ke Supabase.";
-          return;
+        } else {
+          notice.textContent = "Koneksi Supabase untuk " + Array.from(fallbackReasons).join(" dan ") + " gagal. Data fallback lokal digunakan pada perangkat ini.";
         }
-        notice.textContent = "Koneksi Supabase untuk " + Array.from(fallbackReasons).join(" dan ") + " gagal. Data fallback lokal digunakan pada perangkat ini.";
-      }
-
-      function savedChecklist() {
-        const saved = readJson(CHECKLIST_KEY, {});
-        return saved.date === new Date().toLocaleDateString("id-ID") ? saved.items || {} : {};
-      }
-
-      function checklistId(label, index) {
-        return label.trim().toLocaleLowerCase("id-ID") + "-" + index;
-      }
-
-      function renderChecklist(items) {
-        const saved = savedChecklist();
-        const checklistItems = items.map((label, index) => ({ id: checklistId(label, index), label }));
-        checklistContainer.replaceChildren();
-        checklistItems.forEach((item) => {
-          const row = document.createElement("label");
-          row.className = "check-row flex cursor-pointer items-center gap-3 py-3.5";
-          const input = document.createElement("input");
-          input.type = "checkbox";
-          input.value = item.id;
-          input.checked = saved[item.id] === true;
-          input.className = "check-input h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300";
-          input.addEventListener("change", updateChecklist);
-          const icon = document.createElement("span");
-          icon.className = "check-icon grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-slate-200 text-slate-400 transition";
-          icon.setAttribute("aria-hidden", "true");
-          icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" class="h-4 w-4"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-          const title = document.createElement("span");
-          title.className = "min-w-0 flex-1 text-sm font-semibold text-slate-800";
-          title.textContent = item.label;
-          const accessible = document.createElement("span");
-          accessible.className = "sr-only";
-          accessible.textContent = "Tandai selesai: " + item.label;
-          row.append(input, icon, title, accessible);
-          checklistContainer.append(row);
-        });
-        checkboxes = Array.from(checklistContainer.querySelectorAll(".check-input"));
-        updateChecklist();
-      }
-
-      function updateHealth(completed) {
-        const allDone = completed === checkboxes.length;
-        const needsCheck = completed / checkboxes.length >= 0.5;
-        const theme = allDone
-          ? { border: "border-emerald-200", bg: "from-emerald-50", iconBg: "bg-emerald-100", text: "text-emerald-700", dot: "bg-emerald-500", label: "Sehat", icon: "✓", message: "Mantap! Semua checklist selesai, PC-mu siap bekerja." }
-          : needsCheck
-            ? { border: "border-amber-200", bg: "from-amber-50", iconBg: "bg-amber-100", text: "text-amber-700", dot: "bg-amber-500", label: "Perlu Dicek", icon: "!", message: "Sebagian checklist belum selesai. Luangkan waktu untuk memeriksanya." }
-            : { border: "border-rose-200", bg: "from-rose-50", iconBg: "bg-rose-100", text: "text-rose-700", dot: "bg-rose-500", label: "Bermasalah", icon: "!", message: "Checklist perawatan masih minim. Mulai periksa kondisi PC-mu hari ini." };
-
-        healthCard.className = "rounded-3xl border bg-gradient-to-br to-white p-5 shadow-card sm:p-6 " + theme.border + " " + theme.bg;
-        healthIcon.className = "grid h-12 w-12 place-items-center rounded-2xl text-2xl " + theme.iconBg + " " + theme.text;
-        healthIcon.textContent = theme.icon;
-        healthDot.className = "h-3 w-3 rounded-full " + theme.dot;
-        healthStatus.className = "text-2xl font-bold " + theme.text;
-        healthStatus.textContent = theme.label;
-        healthMessage.textContent = theme.message;
-      }
-
-      function updateChecklist() {
-        const completed = checkboxes.filter((input) => input.checked).length;
-        const saved = Object.fromEntries(checkboxes.map((input) => [input.value, input.checked]));
-        localStorage.setItem(CHECKLIST_KEY, JSON.stringify({
-          date: new Date().toLocaleDateString("id-ID"),
-          items: saved
-        }));
-        progressBar.style.width = (completed / checkboxes.length * 100) + "%";
-        progressContainer.setAttribute("aria-valuemax", String(checkboxes.length));
-        progressContainer.setAttribute("aria-valuenow", String(completed));
-        progressText.textContent = completed + " dari " + checkboxes.length + " tugas selesai";
-        updateHealth(completed);
       }
 
       function normalizeSettings(row) {
         if (!row || typeof row.jadwal !== "string" || typeof row.tips !== "string" ||
-            !Array.isArray(row.checklist_items) ||
-            row.checklist_items.some((item) => typeof item !== "string") ||
-            row.checklist_items.length === 0) {
+            !Array.isArray(row.checklist_items) || row.checklist_items.length === 0 ||
+            row.checklist_items.some((item) => typeof item !== "string" || !item.trim())) {
           throw new Error("Format pengaturan_sistem tidak sesuai.");
         }
         return { jadwal: row.jadwal, tips: row.tips, checklist_items: row.checklist_items };
@@ -343,6 +193,75 @@
         }
       }
 
+      function savedChecklist() {
+        try {
+          const value = readJson(CHECKLIST_KEY, {});
+          return value.date === new Date().toLocaleDateString("id-ID") ? value.items || {} : {};
+        } catch (error) {
+          console.error("Checklist lokal tidak dapat dibaca:", error);
+          return {};
+        }
+      }
+
+      function updateHealth(completed) {
+        const count = checklistInputs.length;
+        const allDone = completed === count;
+        const needsCheck = completed / count >= 0.5;
+        const theme = allDone
+          ? { border: "border-emerald-200", bg: "from-emerald-50", iconBg: "bg-emerald-100", text: "text-emerald-700", dot: "bg-emerald-500", label: "Sehat", icon: "✓", message: "Mantap! Semua checklist selesai, PC-mu siap bekerja." }
+          : needsCheck
+            ? { border: "border-amber-200", bg: "from-amber-50", iconBg: "bg-amber-100", text: "text-amber-700", dot: "bg-amber-500", label: "Perlu Dicek", icon: "!", message: "Sebagian checklist belum selesai. Luangkan waktu untuk memeriksanya." }
+            : { border: "border-rose-200", bg: "from-rose-50", iconBg: "bg-rose-100", text: "text-rose-700", dot: "bg-rose-500", label: "Bermasalah", icon: "!", message: "Checklist perawatan masih minim. Mulai periksa kondisi PC-mu hari ini." };
+        const card = document.getElementById("health-card");
+        card.className = "rounded-3xl border bg-gradient-to-br to-white p-5 shadow-card sm:p-6 " + theme.border + " " + theme.bg;
+        document.getElementById("health-icon").className = "grid h-12 w-12 place-items-center rounded-2xl text-2xl " + theme.iconBg + " " + theme.text;
+        document.getElementById("health-icon").textContent = theme.icon;
+        document.getElementById("health-dot").className = "h-3 w-3 rounded-full " + theme.dot;
+        document.getElementById("health-status").className = "text-2xl font-bold " + theme.text;
+        document.getElementById("health-status").textContent = theme.label;
+        document.getElementById("health-message").textContent = theme.message;
+      }
+
+      function saveChecklist() {
+        const completed = checklistInputs.filter((input) => input.checked).length;
+        const items = Object.fromEntries(checklistInputs.map((input) => [input.value, input.checked]));
+        localStorage.setItem(CHECKLIST_KEY, JSON.stringify({ date: new Date().toLocaleDateString("id-ID"), items }));
+        progressBar.style.width = (completed / checklistInputs.length * 100) + "%";
+        progressContainer.setAttribute("aria-valuemax", String(checklistInputs.length));
+        progressContainer.setAttribute("aria-valuenow", String(completed));
+        document.getElementById("progress-text").textContent = completed + " dari " + checklistInputs.length + " tugas selesai";
+        updateHealth(completed);
+      }
+
+      function renderChecklist(items) {
+        const saved = savedChecklist();
+        checklistContainer.replaceChildren();
+        items.forEach((text, index) => {
+          const row = document.createElement("label");
+          row.className = "check-row flex cursor-pointer items-center gap-3 py-3.5";
+          const input = document.createElement("input");
+          input.type = "checkbox";
+          input.value = text.trim().toLocaleLowerCase("id-ID") + "-" + index;
+          input.checked = saved[input.value] === true;
+          input.className = "check-input h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300";
+          input.addEventListener("change", saveChecklist);
+          const icon = document.createElement("span");
+          icon.className = "check-icon grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-slate-200 text-slate-400 transition";
+          icon.setAttribute("aria-hidden", "true");
+          icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" class="h-4 w-4"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+          const title = document.createElement("span");
+          title.className = "min-w-0 flex-1 text-sm font-semibold text-slate-800";
+          title.textContent = text;
+          const accessible = document.createElement("span");
+          accessible.className = "sr-only";
+          accessible.textContent = "Tandai selesai: " + text;
+          row.append(input, icon, title, accessible);
+          checklistContainer.append(row);
+        });
+        checklistInputs = Array.from(checklistContainer.querySelectorAll(".check-input"));
+        saveChecklist();
+      }
+
       function applySettings(settings) {
         document.getElementById("maintenance-schedule").textContent = settings.jadwal;
         document.getElementById("daily-tip").textContent = settings.tips;
@@ -351,263 +270,119 @@
 
       async function loadSettings() {
         if (!supabaseClient) {
-          showFallback("pengaturan", new Error("Supabase JS CDN tidak tersedia."));
-          applySettings(cachedSettings());
-          return;
-        }
-        const { data, error } = await supabaseClient
-          .from("pengaturan_sistem")
-          .select("jadwal,tips,checklist_items")
-          .eq("id", 1)
-          .single();
-        if (error) {
-          showFallback("pengaturan", error);
+          displayFallback("pengaturan", new Error("Supabase JS CDN tidak tersedia."));
           applySettings(cachedSettings());
           return;
         }
         try {
+          const { data, error } = await supabaseClient.from("pengaturan_sistem")
+            .select("jadwal,tips,checklist_items").eq("id", 1).single();
+          if (error) throw error;
           const settings = normalizeSettings(data);
           localStorage.setItem(SETTINGS_CACHE_KEY, JSON.stringify(settings));
           applySettings(settings);
           clearFallback("pengaturan");
         } catch (error) {
-          showFallback("pengaturan", error);
+          displayFallback("pengaturan", error);
           applySettings(cachedSettings());
         }
       }
 
-      function normalizeReport(row) {
-        return {
-          id: row.id,
-          name: row.nama,
-          pcNumber: row.nomor_pc,
-          issue: row.keluhan,
-          createdAt: row.created_at,
-          status: row.status || "Menunggu",
-          done: String(row.status || "").toLocaleLowerCase("id-ID") === "selesai"
-        };
+      function renderProfile() {
+        const summary = profile.name && profile.pcNumber ? profile.name + " · " + profile.pcNumber : "Profil belum diatur";
+        document.getElementById("profile-summary").textContent = summary;
+        document.getElementById("reporter-summary").textContent = profile.name && profile.pcNumber
+          ? "Pelapor: " + summary
+          : "Lengkapi profil sebelum melapor.";
       }
 
-      function cacheReports() {
-        localStorage.setItem(REPORTS_CACHE_KEY, JSON.stringify(reports));
+      function openProfile() {
+        profileForm.elements.namedItem("name").value = profile.name || "";
+        profileForm.elements.namedItem("pcNumber").value = profile.pcNumber || "";
+        document.getElementById("profile-message").textContent = "";
+        profileDialog.showModal();
       }
 
-      function formatDate(value) {
-        const date = new Date(value);
-        return Number.isNaN(date.getTime()) ? "Waktu tidak tersedia" : new Intl.DateTimeFormat("id-ID", {
-          day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
-        }).format(date);
-      }
-
-      function renderReports() {
-        reports.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-        const open = reports.filter((report) => !report.done).length;
-        const done = reports.length - open;
-        document.getElementById("open-count").textContent = open;
-        document.getElementById("done-count").textContent = done;
-        document.getElementById("report-summary").textContent = reports.length + " laporan";
-        reportList.replaceChildren();
-
-        if (reports.length === 0) {
-          const empty = document.createElement("div");
-          empty.className = "rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-5 py-12 text-center";
-          empty.innerHTML = '<span class="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-white text-2xl shadow-sm" aria-hidden="true">📭</span><p class="mt-3 font-semibold text-slate-700">Belum ada laporan masuk</p><p class="mt-1 text-sm text-slate-500">Laporan karyawan akan muncul di sini.</p>';
-          reportList.append(empty);
-          return;
+      function updateReportCache(report) {
+        let cached = [];
+        try {
+          cached = readJson(LOCAL_REPORTS_KEY, []);
+        } catch (error) {
+          console.error("Cache laporan lokal tidak valid:", error);
         }
-
-        reports.forEach((report) => {
-          const article = document.createElement("article");
-          article.className = "rounded-2xl border border-slate-200 p-4 sm:p-5";
-          const top = document.createElement("div");
-          top.className = "flex flex-col justify-between gap-3 sm:flex-row sm:items-start";
-          const info = document.createElement("div");
-          info.className = "min-w-0";
-          const title = document.createElement("h3");
-          title.className = "font-bold text-slate-800";
-          title.textContent = report.name + " · " + report.pcNumber;
-          const issue = document.createElement("p");
-          issue.className = "mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600";
-          issue.textContent = report.issue;
-          const stamp = document.createElement("p");
-          stamp.className = "mt-3 text-xs text-slate-400";
-          stamp.textContent = "Dilaporkan " + formatDate(report.createdAt);
-          info.append(title, issue, stamp);
-          const actionArea = document.createElement("div");
-          actionArea.className = "flex shrink-0 items-center gap-2";
-          const badge = document.createElement("span");
-          badge.className = report.done
-            ? "rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700"
-            : "rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700";
-          badge.textContent = report.done ? "Selesai" : report.status || "Menunggu";
-          actionArea.append(badge);
-          if (!report.done) {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-500/10";
-            button.textContent = "Tandai selesai";
-            button.setAttribute("aria-label", "Tandai laporan dari " + report.name + " selesai");
-            button.addEventListener("click", () => updateReportStatus(report));
-            actionArea.append(button);
-          }
-          top.append(info, actionArea);
-          article.append(top);
-          reportList.append(article);
-        });
+        cached.unshift(report);
+        localStorage.setItem(LOCAL_REPORTS_KEY, JSON.stringify(cached));
       }
 
-      async function loadReports() {
-        if (!supabaseClient) {
-          reportsRemoteAvailable = false;
-          showFallback("laporan", new Error("Supabase JS CDN tidak tersedia."));
-          renderReports();
-          return;
-        }
-        const { data, error } = await supabaseClient
-          .from("laporan_kendala")
-          .select("id,nama,nomor_pc,keluhan,status,created_at")
-          .order("created_at", { ascending: false });
-        if (error) {
-          reportsRemoteAvailable = false;
-          showFallback("laporan", error);
-          reports = readLocalReports();
-          renderReports();
-          return;
-        }
-        reportsRemoteAvailable = true;
-        reports = data.map(normalizeReport);
-        cacheReports();
-        renderReports();
-        clearFallback("laporan");
-      }
-
-      async function updateReportStatus(report) {
-        if (reportsRemoteAvailable && supabaseClient) {
-          const { data, error } = await supabaseClient
-            .from("laporan_kendala")
-            .update({ status: "Selesai" })
-            .eq("id", report.id)
-            .select("id,nama,nomor_pc,keluhan,status,created_at")
-            .single();
-          if (error) {
-            reportsRemoteAvailable = false;
-            showFallback("laporan", error);
-          } else {
-            const updated = normalizeReport(data);
-            reports = reports.map((entry) => entry.id === report.id ? updated : entry);
-            cacheReports();
-            renderReports();
-            return;
-          }
-        }
-        reports = reports.map((entry) => entry.id === report.id
-          ? { ...entry, status: "Selesai", done: true }
-          : entry);
-        cacheReports();
-        renderReports();
-      }
-
-      function saveProfile() {
-        localStorage.setItem(PROFILE_KEY, JSON.stringify({
-          name: nameInput.value.trim(),
-          pcNumber: pcNumberInput.value.trim()
-        }));
-      }
-
-      const profile = readJson(PROFILE_KEY, {});
-      nameInput.value = profile.name || "";
-      pcNumberInput.value = profile.pcNumber || "";
-      nameInput.addEventListener("input", saveProfile);
-      pcNumberInput.addEventListener("input", saveProfile);
-
-      form.addEventListener("submit", async (event) => {
+      document.getElementById("open-profile").addEventListener("click", openProfile);
+      document.getElementById("edit-profile").addEventListener("click", openProfile);
+      document.getElementById("close-profile").addEventListener("click", () => profileDialog.close());
+      document.getElementById("cancel-profile").addEventListener("click", () => profileDialog.close());
+      profileDialog.addEventListener("click", (event) => {
+        if (event.target === profileDialog) profileDialog.close();
+      });
+      profileForm.addEventListener("submit", (event) => {
         event.preventDefault();
-        if (!form.reportValidity()) return;
-        const submitButton = form.querySelector('button[type="submit"]');
-        submitButton.disabled = true;
-        const formData = new FormData(form);
-        const reportInput = {
-          name: String(formData.get("name")).trim(),
-          pcNumber: String(formData.get("pcNumber")).trim(),
-          issue: String(formData.get("issue")).trim()
+        if (!profileForm.reportValidity()) return;
+        profile = {
+          name: profileForm.elements.namedItem("name").value.trim(),
+          pcNumber: profileForm.elements.namedItem("pcNumber").value.trim()
         };
-        saveProfile();
-        const message = document.getElementById("form-message");
+        localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+        renderProfile();
+        profileDialog.close();
+      });
 
-        if (reportsRemoteAvailable && supabaseClient) {
-          const { data, error } = await supabaseClient
-            .from("laporan_kendala")
-            .insert({
-              nama: reportInput.name,
-              nomor_pc: reportInput.pcNumber,
-              keluhan: reportInput.issue
-            })
-            .select("id,nama,nomor_pc,keluhan,status,created_at")
-            .single();
-          if (error) {
-            reportsRemoteAvailable = false;
-            showFallback("laporan", error);
-          } else {
-            reports.unshift(normalizeReport(data));
-            cacheReports();
-            renderReports();
-            message.textContent = "Laporan berhasil dikirim ke Supabase dan dapat dilihat tim IT.";
+      reportForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!reportForm.reportValidity()) return;
+        if (!profile.name || !profile.pcNumber) {
+          openProfile();
+          document.getElementById("profile-message").textContent = "Simpan Nama dan Nomor PC sebelum mengirim laporan.";
+          return;
+        }
+        const button = reportForm.querySelector('button[type="submit"]');
+        const message = document.getElementById("form-message");
+        const issue = reportForm.elements.namedItem("issue").value.trim();
+        button.disabled = true;
+        if (reportRemoteAvailable && supabaseClient) {
+          try {
+            const { data, error } = await supabaseClient.from("laporan_kendala").insert({
+              nama: profile.name,
+              nomor_pc: profile.pcNumber,
+              keluhan: issue
+            }).select("id,nama,nomor_pc,keluhan,status,created_at").single();
+            if (error) throw error;
+            message.textContent = "Laporan berhasil dikirim ke tim IT.";
             message.className = "min-h-5 text-xs font-medium text-emerald-700";
-            form.reset();
-            nameInput.value = reportInput.name;
-            pcNumberInput.value = reportInput.pcNumber;
-            submitButton.disabled = false;
+            reportForm.reset();
+            button.disabled = false;
             return;
+          } catch (error) {
+            reportRemoteAvailable = false;
+            displayFallback("laporan", error);
           }
         }
-
-        reports.unshift({
-          id: "local-" + Date.now() + "-" + Math.random().toString(36).slice(2),
-          ...reportInput,
+        updateReportCache({
+          id: "local-" + Date.now(),
+          name: profile.name,
+          pcNumber: profile.pcNumber,
+          issue,
           createdAt: new Date().toISOString(),
           status: "Menunggu",
           done: false
         });
-        cacheReports();
-        renderReports();
         message.textContent = "Laporan disimpan lokal sementara; belum terkirim ke Supabase.";
         message.className = "min-h-5 text-xs font-medium text-amber-700";
-        form.reset();
-        nameInput.value = reportInput.name;
-        pcNumberInput.value = reportInput.pcNumber;
-        submitButton.disabled = false;
+        reportForm.reset();
+        button.disabled = false;
       });
 
-      const employeeTab = document.getElementById("employee-tab");
-      const adminTab = document.getElementById("admin-tab");
-      const employeeView = document.getElementById("employee-view");
-      const adminView = document.getElementById("admin-view");
-      function selectTab(isAdmin) {
-        employeeTab.setAttribute("aria-selected", String(!isAdmin));
-        adminTab.setAttribute("aria-selected", String(isAdmin));
-        employeeView.classList.toggle("hidden", isAdmin);
-        adminView.classList.toggle("hidden", !isAdmin);
-        if (isAdmin) loadReports();
-      }
-      employeeTab.addEventListener("click", () => selectTab(false));
-      adminTab.addEventListener("click", () => selectTab(true));
-      [employeeTab, adminTab].forEach((tab) => tab.addEventListener("keydown", (event) => {
-        if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
-          event.preventDefault();
-          const next = tab === employeeTab ? adminTab : employeeTab;
-          next.focus();
-          selectTab(next === adminTab);
-        }
-      }));
-
+      profile = profile && typeof profile === "object" ? profile : {};
+      renderProfile();
       applySettings(cachedSettings());
-      renderReports();
-      if (!supabaseClient) {
-        showFallback("pengaturan dan laporan", new Error("Supabase JS CDN tidak tersedia."));
-      } else {
-        loadSettings();
-        loadReports();
-      }
+      if (supabaseClient) loadSettings();
+      else displayFallback("pengaturan", new Error("Supabase JS CDN tidak tersedia."));
     })();
   </script>
 </body>

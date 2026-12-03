@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f8fc">
+  <title>BKK-Care — Dashboard IT Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"] },
+          colors: { navy: { 950: "#10213f", 900: "#17325c", 800: "#214779" } },
+          boxShadow: {
+            soft: "0 12px 35px rgba(27, 55, 94, .07)",
+            card: "0 4px 18px rgba(27, 55, 94, .05)"
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { background: #f5f8fc; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body class="min-h-screen font-sans text-slate-800 antialiased">
+  <header class="border-b border-slate-200/80 bg-white">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+      <a href="admin.html" class="flex items-center gap-3" aria-label="BKK-Care Dashboard IT">
+        <span class="grid h-11 w-11 place-items-center rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-600/20"><svg viewBox="0 0 24 24" fill="none" class="h-6 w-6" aria-hidden="true"><path d="M12 3.5 19 6v5.3c0 4.5-2.9 7.7-7 9.2-4.1-1.5-7-4.7-7-9.2V6l7-2.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.8 12.1h2l1.2-2.4 1.4 4.6 1.1-2.2h1.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span><span class="block text-lg font-bold tracking-tight text-navy-950">BKK-Care</span><span class="block text-xs font-medium text-slate-500">Dashboard IT Admin</span></span>
+      </a>
+      <a href="index.html" class="text-sm font-semibold text-blue-700 hover:text-blue-800">Portal Karyawan</a>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-6 sm:pt-10 lg:px-8">
+    <section id="login-screen" class="mx-auto max-w-md">
+      <div class="mb-6 text-center">
+        <span class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-blue-100 text-blue-700"><svg viewBox="0 0 24 24" fill="none" class="h-7 w-7" aria-hidden="true"><path d="M12 3.5 19 6v5.3c0 4.5-2.9 7.7-7 9.2-4.1-1.5-7-4.7-7-9.2V6l7-2.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12h6m-3-3v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+        <h1 class="mt-4 text-2xl font-bold tracking-tight text-navy-950">Masuk Dashboard IT</h1>
+        <p class="mt-2 text-sm leading-6 text-slate-500">Gunakan akun admin terdaftar untuk mengelola laporan dan pengaturan sistem.</p>
+      </div>
+      <form id="login-form" class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-soft sm:p-8">
+        <label class="mb-4 block"><span class="mb-1.5 block text-sm font-semibold text-slate-700">Email</span><input name="email" type="email" required autocomplete="username" placeholder="nama@perusahaan.co.id" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"></label>
+        <label class="block"><span class="mb-1.5 block text-sm font-semibold text-slate-700">Password</span><input name="password" type="password" required autocomplete="current-password" placeholder="Masukkan password" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"></label>
+        <p id="login-error" class="mt-4 hidden rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-sm text-rose-700" role="alert" aria-live="polite"></p>
+        <button id="login-button" type="submit" class="mt-5 w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-md shadow-blue-600/20 transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/20">Masuk</button>
+        <p class="mt-4 text-center text-xs leading-5 text-slate-500">Autentikasi dikelola oleh Supabase. Dashboard hanya dimuat setelah sesi berhasil diverifikasi.</p>
+      </form>
+    </section>
+
+    <section id="admin-dashboard" class="hidden">
+      <div class="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div><p class="text-xs font-bold uppercase tracking-[.14em] text-blue-600">Pusat bantuan</p><h1 class="mt-1 text-3xl font-bold tracking-tight text-navy-950">Dashboard IT Admin</h1><p id="admin-user" class="mt-1 text-sm text-slate-500"></p></div>
+        <button id="logout-button" type="button" class="w-fit rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700">Logout</button>
+      </div>
+      <div id="admin-notice" class="mb-5 hidden rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700" role="alert" aria-live="polite"></div>
+
+      <section class="mb-6 rounded-3xl bg-gradient-to-br from-navy-900 to-blue-700 p-6 text-white shadow-soft sm:p-8">
+        <p class="text-xs font-bold uppercase tracking-[.15em] text-blue-200">Ringkasan layanan</p>
+        <div class="mt-2 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+          <div><h2 class="text-2xl font-bold tracking-tight sm:text-3xl">Halo, Tim IT.</h2><p class="mt-2 text-sm text-blue-100">Tinjau kendala masuk dan jaga informasi perawatan tetap terbaru.</p></div>
+          <div class="flex gap-3">
+            <div class="min-w-28 rounded-2xl bg-white/10 px-4 py-3"><span id="report-count" class="block text-2xl font-bold">0</span><span class="text-xs text-blue-100">Laporan ditampilkan</span></div>
+            <div class="min-w-28 rounded-2xl bg-white/10 px-4 py-3"><span id="pending-count" class="block text-2xl font-bold">0</span><span class="text-xs text-blue-100">Menunggu</span></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="grid gap-6 xl:grid-cols-[1.15fr_.85fr]">
+        <section class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-card sm:p-7" aria-labelledby="reports-title">
+          <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+            <div><p class="text-xs font-bold uppercase tracking-[.14em] text-blue-600">Inbox laporan</p><h2 id="reports-title" class="mt-1 text-xl font-bold text-navy-950">Laporan kendala</h2></div>
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-600"><span>Filter status</span><select id="status-filter" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"><option value="">Semua</option><option value="Menunggu">Menunggu</option><option value="Diproses">Diproses</option><option value="Selesai">Selesai</option></select></label>
+          </div>
+          <div id="report-list" class="mt-5 space-y-3"><p class="py-8 text-center text-sm text-slate-500">Memuat laporan…</p></div>
+        </section>
+
+        <section class="h-fit rounded-3xl border border-slate-200/80 bg-white p-5 shadow-card sm:p-7" aria-labelledby="settings-title">
+          <div><p class="text-xs font-bold uppercase tracking-[.14em] text-blue-600">Konten portal</p><h2 id="settings-title" class="mt-1 text-xl font-bold text-navy-950">Pengaturan sistem</h2><p class="mt-1 text-sm text-slate-500">Perubahan langsung tampil di portal karyawan.</p></div>
+          <form id="settings-form" class="mt-5 space-y-4">
+            <label class="block"><span class="mb-1.5 block text-sm font-semibold text-slate-700">Jadwal maintenance</span><textarea name="jadwal" required maxlength="300" rows="2" placeholder="Contoh: Jumat, 16.00–17.00 · Ruang kerja" class="w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"></textarea></label>
+            <label class="block"><span class="mb-1.5 block text-sm font-semibold text-slate-700">Tips harian</span><textarea name="tips" required maxlength="500" rows="3" placeholder="Tulis tips perawatan PC..." class="w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"></textarea></label>
+            <label class="block"><span class="mb-1.5 block text-sm font-semibold text-slate-700">Daftar checklist</span><textarea name="checklist_items" required rows="5" placeholder="Satu item per baris" class="w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"></textarea><span class="mt-1 block text-xs text-slate-500">Satu item per baris, contoh: Restart PC</span></label>
+            <p id="settings-message" class="min-h-5 text-xs" role="status" aria-live="polite"></p>
+            <button id="save-settings" type="submit" class="w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-md shadow-blue-600/20 transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/20">Simpan pengaturan</button>
+          </form>
+        </section>
+      </div>
+    </section>
+
+    <footer class="mt-10 border-t border-slate-200 pt-5 text-center text-xs text-slate-500">© <span id="current-year"></span> BKK-Care · Dashboard IT Internal</footer>
+  </main>
+
+  <script>
+    (() => {
+      const SUPABASE_URL = "https://dsbtqqitjoyqimodqnom.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_Z18oiVWCoNvpkbEccmi2Kg_JXyzYUlw";
+      const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+      const loginScreen = document.getElementById("login-screen");
+      const dashboard = document.getElementById("admin-dashboard");
+      const loginForm = document.getElementById("login-form");
+      const loginButton = document.getElementById("login-button");
+      const loginError = document.getElementById("login-error");
+      const adminNotice = document.getElementById("admin-notice");
+      const reportList = document.getElementById("report-list");
+      const statusFilter = document.getElementById("status-filter");
+      const settingsForm = document.getElementById("settings-form");
+      const settingsMessage = document.getElementById("settings-message");
+      let session = null;
+      let reports = [];
+
+      document.getElementById("current-year").textContent = new Date().getFullYear();
+
+      function showLogin(message) {
+        session = null;
+        dashboard.classList.add("hidden");
+        loginScreen.classList.remove("hidden");
+        if (message) {
+          loginError.textContent = message;
+          loginError.classList.remove("hidden");
+        } else {
+          loginError.textContent = "";
+          loginError.classList.add("hidden");
+        }
+      }
+
+      function showDashboard(authSession) {
+        if (!authSession) {
+          showLogin("Sesi tidak valid. Silakan masuk kembali.");
+          return;
+        }
+        session = authSession;
+        loginScreen.classList.add("hidden");
+        dashboard.classList.remove("hidden");
+        document.getElementById("admin-user").textContent = "Masuk sebagai " + (session.user.email || "akun admin");
+        loadDashboardData();
+      }
+
+      function showNotice(message) {
+        adminNotice.textContent = message;
+        adminNotice.classList.remove("hidden");
+      }
+
+      function clearNotice() {
+        adminNotice.textContent = "";
+        adminNotice.classList.add("hidden");
+      }
+
+      loginForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        loginError.textContent = "";
+        loginError.classList.add("hidden");
+        if (!supabaseClient) {
+          loginError.textContent = "Supabase JS CDN tidak tersedia. Periksa koneksi internet.";
+          loginError.classList.remove("hidden");
+          return;
+        }
+        loginButton.disabled = true;
+        loginButton.textContent = "Memeriksa akun…";
+        const formData = new FormData(loginForm);
+        try {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({
+            email: String(formData.get("email")).trim(),
+            password: String(formData.get("password"))
+          });
+          if (error) throw error;
+          if (!data.session) throw new Error("Supabase tidak mengembalikan sesi login.");
+          showDashboard(data.session);
+        } catch (error) {
+          console.error("Login admin gagal:", error);
+          loginError.textContent = error.message || "Login gagal. Periksa email dan password.";
+          loginError.classList.remove("hidden");
+        } finally {
+          loginButton.disabled = false;
+          loginButton.textContent = "Masuk";
+        }
+      });
+
+      document.getElementById("logout-button").addEventListener("click", async (event) => {
+        const button = event.currentTarget;
+        button.disabled = true;
+        try {
+          const { error } = await supabaseClient.auth.signOut();
+          if (error) throw error;
+          loginForm.elements.namedItem("password").value = "";
+          showLogin();
+        } catch (error) {
+          console.error("Logout admin gagal:", error);
+          showNotice("Logout gagal: " + (error.message || "periksa koneksi Supabase."));
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      async function initializeSession() {
+        if (!supabaseClient) {
+          showLogin("Supabase JS CDN tidak tersedia. Periksa koneksi internet.");
+          return;
+        }
+        try {
+          const { data, error } = await supabaseClient.auth.getSession();
+          if (error) throw error;
+          if (data.session) showDashboard(data.session);
+          else showLogin();
+        } catch (error) {
+          console.error("Pemeriksaan sesi gagal:", error);
+          showLogin("Sesi tidak dapat diverifikasi. Silakan coba masuk kembali.");
+        }
+      }
+
+      function formatDate(value) {
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? "Waktu tidak tersedia" : new Intl.DateTimeFormat("id-ID", {
+          day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
+        }).format(date);
+      }
+
+      function renderReports() {
+        document.getElementById("report-count").textContent = reports.length;
+        document.getElementById("pending-count").textContent = reports.filter((report) => report.status === "Menunggu").length;
+        reportList.replaceChildren();
+        if (reports.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-5 py-12 text-center";
+          empty.innerHTML = '<span class="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-white text-2xl shadow-sm" aria-hidden="true">📭</span><p class="mt-3 font-semibold text-slate-700">Tidak ada laporan untuk filter ini</p><p class="mt-1 text-sm text-slate-500">Coba pilih status lain atau periksa kembali nanti.</p>';
+          reportList.append(empty);
+          return;
+        }
+
+        reports.forEach((report) => {
+          const card = document.createElement("article");
+          card.className = "rounded-2xl border border-slate-200 p-4 sm:p-5";
+          const head = document.createElement("div");
+          head.className = "flex flex-col justify-between gap-3 sm:flex-row sm:items-start";
+          const details = document.createElement("div");
+          details.className = "min-w-0 flex-1";
+          const title = document.createElement("h3");
+          title.className = "font-bold text-slate-800";
+          title.textContent = (report.nama || "Nama tidak tersedia") + " · " + (report.nomor_pc || "PC tidak diketahui");
+          const issue = document.createElement("p");
+          issue.className = "mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600";
+          issue.textContent = report.keluhan || "";
+          const timestamp = document.createElement("p");
+          timestamp.className = "mt-3 text-xs text-slate-400";
+          timestamp.textContent = "Dilaporkan " + formatDate(report.created_at);
+          details.append(title, issue, timestamp);
+
+          const statusGroup = document.createElement("label");
+          statusGroup.className = "flex shrink-0 items-center gap-2 text-xs font-semibold text-slate-600";
+          const statusLabel = document.createElement("span");
+          statusLabel.textContent = "Status";
+          const select = document.createElement("select");
+          select.className = "rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10";
+          ["Menunggu", "Diproses", "Selesai"].forEach((value) => {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = value;
+            select.append(option);
+          });
+          select.value = ["Menunggu", "Diproses", "Selesai"].includes(report.status) ? report.status : "Menunggu";
+          select.setAttribute("aria-label", "Status laporan dari " + (report.nama || "karyawan"));
+          select.addEventListener("change", () => updateReportStatus(report, select));
+          statusGroup.append(statusLabel, select);
+          head.append(details, statusGroup);
+          card.append(head);
+          reportList.append(card);
+        });
+      }
+
+      async function loadReports() {
+        if (!session) return;
+        reportList.innerHTML = '<p class="py-8 text-center text-sm text-slate-500">Memuat laporan…</p>';
+        try {
+          let query = supabaseClient.from("laporan_kendala")
+            .select("id,nama,nomor_pc,keluhan,status,created_at")
+            .order("created_at", { ascending: false });
+          if (statusFilter.value) query = query.eq("status", statusFilter.value);
+          const { data, error } = await query;
+          if (error) throw error;
+          reports = data || [];
+          renderReports();
+          clearNotice();
+        } catch (error) {
+          console.error("Memuat laporan gagal:", error);
+          showNotice("Laporan tidak dapat dimuat. Periksa koneksi dan kebijakan akses Supabase.");
+          reportList.innerHTML = '<p class="rounded-xl bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">Laporan tidak tersedia saat ini.</p>';
+        }
+      }
+
+      async function updateReportStatus(report, select) {
+        if (!session) return;
+        const previous = report.status;
+        select.disabled = true;
+        try {
+          const { data, error } = await supabaseClient.from("laporan_kendala")
+            .update({ status: select.value })
+            .eq("id", report.id)
+            .select("id,nama,nomor_pc,keluhan,status,created_at")
+            .single();
+          if (error) throw error;
+          report.status = data.status;
+          await loadReports();
+        } catch (error) {
+          console.error("Memperbarui status laporan gagal:", error);
+          showNotice("Status laporan gagal diperbarui. Periksa hak akses UPDATE pada Supabase.");
+          select.value = previous;
+        } finally {
+          select.disabled = false;
+        }
+      }
+
+      async function loadSettings() {
+        if (!session) return;
+        settingsMessage.textContent = "Memuat pengaturan…";
+        settingsMessage.className = "min-h-5 text-xs text-slate-500";
+        try {
+          const { data, error } = await supabaseClient.from("pengaturan_sistem")
+            .select("id,jadwal,tips,checklist_items")
+            .eq("id", 1)
+            .single();
+          if (error) throw error;
+          settingsForm.elements.namedItem("jadwal").value = data.jadwal || "";
+          settingsForm.elements.namedItem("tips").value = data.tips || "";
+          settingsForm.elements.namedItem("checklist_items").value = Array.isArray(data.checklist_items)
+            ? data.checklist_items.join("\n")
+            : "";
+          settingsMessage.textContent = "Pengaturan berhasil dimuat.";
+          settingsMessage.className = "min-h-5 text-xs font-medium text-emerald-700";
+        } catch (error) {
+          console.error("Memuat pengaturan gagal:", error);
+          settingsMessage.textContent = "Pengaturan gagal dimuat. Periksa hak akses SELECT pada Supabase.";
+          settingsMessage.className = "min-h-5 text-xs font-medium text-rose-700";
+          showNotice("Pengaturan sistem tidak dapat dimuat. Pastikan baris id=1 tersedia dan akses Supabase diizinkan.");
+        }
+      }
+
+      settingsForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!session || !settingsForm.reportValidity()) return;
+        const saveButton = document.getElementById("save-settings");
+        const checklistItems = settingsForm.elements.namedItem("checklist_items").value
+          .split(/\r?\n/)
+          .map((item) => item.trim())
+          .filter(Boolean);
+        if (checklistItems.length === 0) {
+          settingsMessage.textContent = "Masukkan minimal satu item checklist.";
+          settingsMessage.className = "min-h-5 text-xs font-medium text-rose-700";
+          return;
+        }
+        saveButton.disabled = true;
+        settingsMessage.textContent = "Menyimpan…";
+        settingsMessage.className = "min-h-5 text-xs text-slate-500";
+        try {
+          const { error } = await supabaseClient.from("pengaturan_sistem")
+            .update({
+              jadwal: settingsForm.elements.namedItem("jadwal").value.trim(),
+              tips: settingsForm.elements.namedItem("tips").value.trim(),
+              checklist_items: checklistItems
+            })
+            .eq("id", 1)
+            .select("id")
+            .single();
+          if (error) throw error;
+          settingsForm.elements.namedItem("checklist_items").value = checklistItems.join("\n");
+          settingsMessage.textContent = "Pengaturan berhasil disimpan.";
+          settingsMessage.className = "min-h-5 text-xs font-medium text-emerald-700";
+          clearNotice();
+        } catch (error) {
+          console.error("Menyimpan pengaturan gagal:", error);
+          settingsMessage.textContent = "Pengaturan gagal disimpan. Periksa hak akses UPDATE pada Supabase.";
+          settingsMessage.className = "min-h-5 text-xs font-medium text-rose-700";
+          showNotice("Pengaturan tidak tersimpan. Periksa hak akses dan kebijakan RLS Supabase.");
+        } finally {
+          saveButton.disabled = false;
+        }
+      });
+
+      statusFilter.addEventListener("change", loadReports);
+      document.getElementById("logout-button").addEventListener("click", async (event) => {
+        const button = event.currentTarget;
+        button.disabled = true;
+        try {
+          const { error } = await supabaseClient.auth.signOut();
+          if (error) throw error;
+          loginForm.elements.namedItem("password").value = "";
+          showLogin();
+        } catch (error) {
+          console.error("Logout admin gagal:", error);
+          showNotice("Logout gagal. Periksa koneksi Supabase.");
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      async function loadDashboardData() {
+        clearNotice();
+        await Promise.all([loadReports(), loadSettings()]);
+      }
+
+      if (supabaseClient) {
+        supabaseClient.auth.onAuthStateChange((event) => {
+          if (event === "SIGNED_OUT") {
+            loginForm.elements.namedItem("password").value = "";
+            showLogin();
+          }
+        });
+      }
+      initializeSession();
+    })();
+  </script>
+</body>
+</html>
