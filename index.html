@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f8fc">
+  <title>BKK-Care — PC Health Notifier</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"] },
+          colors: {
+            navy: { 950: "#10213f", 900: "#17325c", 800: "#214779" },
+            sky: { 450: "#39a7e8" }
+          },
+          boxShadow: {
+            soft: "0 12px 35px rgba(27, 55, 94, .07)",
+            card: "0 4px 18px rgba(27, 55, 94, .05)"
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background: #f5f8fc; }
+    input[type="checkbox"] { accent-color: #2563eb; }
+    .tab-button[aria-selected="true"] { color: #17325c; background: white; box-shadow: 0 2px 8px rgba(27,55,94,.08); }
+    .check-row:has(input:checked) .check-icon { color: #2563eb; background: #eff6ff; border-color: #bfdbfe; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body class="min-h-screen font-sans text-slate-800 antialiased">
+  <div class="min-h-screen">
+    <header class="border-b border-slate-200/80 bg-white">
+      <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+        <a href="#" class="flex items-center gap-3" aria-label="BKK-Care beranda">
+          <span class="grid h-11 w-11 place-items-center rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-600/20">
+            <svg viewBox="0 0 24 24" fill="none" class="h-6 w-6" aria-hidden="true"><path d="M12 3.5 19 6v5.3c0 4.5-2.9 7.7-7 9.2-4.1-1.5-7-4.7-7-9.2V6l7-2.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.8 12.1h2l1.2-2.4 1.4 4.6 1.1-2.2h1.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span>
+            <span class="block text-lg font-bold tracking-tight text-navy-950">BKK-Care</span>
+            <span class="block text-xs font-medium text-slate-500">PC Health Notifier</span>
+          </span>
+        </a>
+        <div class="flex items-center gap-3">
+          <span class="hidden text-right sm:block">
+            <span class="block text-sm font-semibold text-slate-700">Layanan IT Internal</span>
+            <span class="block text-xs text-slate-500">BKK — Bantuan selalu dekat</span>
+          </span>
+          <span class="grid h-10 w-10 place-items-center rounded-full bg-blue-50 text-sm font-bold text-blue-700" aria-hidden="true">IT</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-4 pb-12 pt-7 sm:px-6 sm:pt-10 lg:px-8">
+      <section class="mb-7 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+        <div>
+          <p id="today-date" class="mb-2 text-sm font-semibold text-blue-700"></p>
+          <h1 class="text-3xl font-bold tracking-tight text-navy-950 sm:text-4xl">Selamat pagi, rekan kerja <span aria-hidden="true">☀️</span></h1>
+          <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">Rawat PC-mu sebentar hari ini, supaya pekerjaan berjalan lancar sepanjang hari.</p>
+        </div>
+        <div class="inline-flex w-fit items-center gap-1 rounded-xl bg-slate-200/70 p-1" role="tablist" aria-label="Pilih tampilan">
+          <button class="tab-button rounded-lg px-4 py-2.5 text-sm font-semibold text-slate-500 transition" id="employee-tab" type="button" role="tab" aria-selected="true" aria-controls="employee-view">Karyawan</button>
+          <button class="tab-button rounded-lg px-4 py-2.5 text-sm font-semibold text-slate-500 transition" id="admin-tab" type="button" role="tab" aria-selected="false" aria-controls="admin-view">Dashboard IT</button>
+        </div>
+      </section>
+
+      <section id="employee-view" role="tabpanel" aria-labelledby="employee-tab">
+        <div class="mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-navy-900 via-blue-800 to-blue-600 p-6 text-white shadow-soft sm:p-8">
+          <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+            <div class="max-w-2xl">
+              <span class="mb-3 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-wide text-blue-50"><span class="h-1.5 w-1.5 rounded-full bg-sky-300"></span> PENGINGAT PAGI</span>
+              <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">PC siap, kerja makin nyaman.</h2>
+              <p class="mt-2 text-sm leading-6 text-blue-100 sm:text-base">Luangkan beberapa menit untuk perawatan ringan dan pastikan perangkatmu selalu dalam kondisi prima.</p>
+              <div class="mt-5 grid gap-3 text-sm sm:grid-cols-2">
+                <div class="flex items-start gap-3 rounded-xl bg-white/10 p-3.5">
+                  <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white/15 text-lg" aria-hidden="true">🛠️</span>
+                  <span><strong class="block font-semibold text-white">Jadwal maintenance</strong><span class="mt-0.5 block text-blue-100">Jumat, 16.00–17.00 · Ruang kerja</span></span>
+                </div>
+                <div class="flex items-start gap-3 rounded-xl bg-white/10 p-3.5">
+                  <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white/15 text-lg" aria-hidden="true">💡</span>
+                  <span><strong class="block font-semibold text-white">Tips PC hari ini</strong><span class="mt-0.5 block text-blue-100">Simpan pekerjaan sebelum restart PC.</span></span>
+                </div>
+              </div>
+            </div>
+            <div class="hidden shrink-0 sm:block" aria-hidden="true">
+              <div class="grid h-36 w-36 place-items-center rounded-full border border-white/15 bg-white/10">
+                <svg viewBox="0 0 100 100" fill="none" class="h-24 w-24 text-white/90"><rect x="17" y="18" width="66" height="48" rx="6" stroke="currentColor" stroke-width="4"/><path d="M39 82h22M50 66v16" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="m38 42 8 8 17-18" stroke="#7dd3fc" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-[1.05fr_.95fr]">
+          <section class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-card sm:p-7" aria-labelledby="checklist-title">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-[.14em] text-blue-600">Rutinitas harian</p>
+                <h2 id="checklist-title" class="mt-1 text-xl font-bold text-navy-950">Checklist perawatan PC</h2>
+                <p class="mt-1 text-sm text-slate-500">Progres tersimpan otomatis di perangkat ini.</p>
+              </div>
+              <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-700" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" class="h-5 w-5"><path d="M9 5h10M9 12h10M9 19h10M4.5 5.5l1 1 2-2M4.5 12.5l1 1 2-2M4.5 19.5l1 1 2-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </div>
+            <div class="mt-5 h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="Progres checklist" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
+              <div id="progress-bar" class="h-full rounded-full bg-blue-600 transition-all duration-500" style="width:0%"></div>
+            </div>
+            <p id="progress-text" class="mt-2 text-xs font-medium text-slate-500">0 dari 4 tugas selesai</p>
+            <div class="mt-4 divide-y divide-slate-100">
+              <label class="check-row flex cursor-pointer items-center gap-3 py-3.5">
+                <input class="check-input h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300" type="checkbox" value="restart">
+                <span class="check-icon grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-slate-200 text-slate-400 transition" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" class="h-4 w-4"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-800">Restart PC</span><span class="block text-xs text-slate-500">Menyegarkan sistem dan menuntaskan proses tertunda</span></span>
+                <span class="sr-only">Tandai selesai: Restart PC</span>
+              </label>
+              <label class="check-row flex cursor-pointer items-center gap-3 py-3.5">
+                <input class="check-input h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300" type="checkbox" value="update">
+                <span class="check-icon grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-slate-200 text-slate-400 transition" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" class="h-4 w-4"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-800">Cek Windows Update</span><span class="block text-xs text-slate-500">Pastikan pembaruan keamanan sudah terpasang</span></span>
+                <span class="sr-only">Tandai selesai: Cek Windows Update</span>
+              </label>
+              <label class="check-row flex cursor-pointer items-center gap-3 py-3.5">
+                <input class="check-input h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300" type="checkbox" value="recycle">
+                <span class="check-icon grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-slate-200 text-slate-400 transition" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" class="h-4 w-4"><path d="m8 7 1-3h6l1 3m-9 0h10m-9 0 1 13h6l1-13M10 10v7m4-7v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-800">Bersihkan Recycle Bin</span><span class="block text-xs text-slate-500">Kosongkan file yang tidak lagi diperlukan</span></span>
+                <span class="sr-only">Tandai selesai: Bersihkan Recycle Bin</span>
+              </label>
+              <label class="check-row flex cursor-pointer items-center gap-3 py-3.5">
+                <input class="check-input h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300" type="checkbox" value="storage">
+                <span class="check-icon grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-slate-200 text-slate-400 transition" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" class="h-4 w-4"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5v-11ZM4 9h16m-4 7h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-800">Cek Storage</span><span class="block text-xs text-slate-500">Pastikan ruang penyimpanan masih mencukupi</span></span>
+                <span class="sr-only">Tandai selesai: Cek Storage</span>
+              </label>
+            </div>
+          </section>
+
+          <div class="space-y-6">
+            <section id="health-card" class="rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-5 shadow-card sm:p-6" aria-labelledby="health-title" aria-live="polite">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-xs font-bold uppercase tracking-[.14em] text-slate-500">Kondisi perangkat</p>
+                  <h2 id="health-title" class="mt-1 text-xl font-bold text-navy-950">Status kesehatan PC</h2>
+                </div>
+                <span id="health-icon" class="grid h-12 w-12 place-items-center rounded-2xl bg-emerald-100 text-2xl" aria-hidden="true">✓</span>
+              </div>
+              <div class="mt-5 flex items-center gap-3">
+                <span id="health-dot" class="h-3 w-3 rounded-full bg-emerald-500"></span>
+                <span id="health-status" class="text-2xl font-bold text-emerald-700">Sehat</span>
+              </div>
+              <p id="health-message" class="mt-2 text-sm leading-6 text-slate-600">Selesaikan checklist hari ini untuk menjaga PC tetap prima.</p>
+            </section>
+
+            <section class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-card sm:p-6" aria-labelledby="report-title">
+              <div class="flex items-start gap-3">
+                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-50 text-amber-600" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" class="h-5 w-5"><path d="M12 8v4m0 4h.01M10.3 4.7 2.9 17.5A1.7 1.7 0 0 0 4.4 20h15.2a1.7 1.7 0 0 0 1.5-2.5L13.7 4.7a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <div><h2 id="report-title" class="text-lg font-bold text-navy-950">Ada kendala?</h2><p class="mt-0.5 text-sm text-slate-500">Laporkan ke tim IT, kami siap membantu.</p></div>
+              </div>
+              <form id="report-form" class="mt-5 space-y-4">
+                <div class="grid gap-4 sm:grid-cols-2">
+                  <label class="block"><span class="mb-1.5 block text-xs font-semibold text-slate-700">Nama</span><input name="name" required maxlength="80" autocomplete="name" placeholder="Nama lengkap" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"></label>
+                  <label class="block"><span class="mb-1.5 block text-xs font-semibold text-slate-700">Nomor PC</span><input name="pcNumber" required maxlength="30" placeholder="Contoh: PC-042" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"></label>
+                </div>
+                <label class="block"><span class="mb-1.5 block text-xs font-semibold text-slate-700">Keluhan</span><textarea name="issue" required maxlength="500" rows="3" placeholder="Ceritakan kendala yang kamu alami..." class="w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"></textarea></label>
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <p id="form-message" class="min-h-5 text-xs text-slate-500" role="status" aria-live="polite">Laporan tersimpan di perangkat ini untuk ditinjau tim IT.</p>
+                  <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-600/20 transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/20">
+                    Kirim laporan <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" aria-hidden="true"><path d="m21 3-7.5 18-3.6-7.9L2 9.5 21 3Zm0 0L10 13.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </div>
+              </form>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <section id="admin-view" class="hidden" role="tabpanel" aria-labelledby="admin-tab">
+        <div class="mb-6 rounded-3xl bg-gradient-to-br from-navy-900 to-blue-700 p-6 text-white shadow-soft sm:p-8">
+          <p class="text-xs font-bold uppercase tracking-[.15em] text-blue-200">Pusat bantuan</p>
+          <div class="mt-2 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+            <div><h2 class="text-2xl font-bold tracking-tight sm:text-3xl">Dashboard IT Admin</h2><p class="mt-2 text-sm text-blue-100">Pantau laporan kendala dan tindak lanjuti kebutuhan karyawan.</p></div>
+            <div class="flex gap-3">
+              <div class="min-w-24 rounded-2xl bg-white/10 px-4 py-3"><span id="open-count" class="block text-2xl font-bold">0</span><span class="text-xs text-blue-100">Perlu ditangani</span></div>
+              <div class="min-w-24 rounded-2xl bg-white/10 px-4 py-3"><span id="done-count" class="block text-2xl font-bold">0</span><span class="text-xs text-blue-100">Selesai</span></div>
+            </div>
+          </div>
+        </div>
+        <section class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-card sm:p-7" aria-labelledby="incoming-title">
+          <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+            <div><p class="text-xs font-bold uppercase tracking-[.14em] text-blue-600">Inbox laporan</p><h2 id="incoming-title" class="mt-1 text-xl font-bold text-navy-950">Laporan kendala masuk</h2></div>
+            <span id="report-summary" class="w-fit rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700">0 laporan</span>
+          </div>
+          <div id="report-list" class="mt-5 space-y-3"></div>
+        </section>
+      </section>
+      <footer class="mt-9 flex flex-col items-center justify-between gap-2 border-t border-slate-200 pt-5 text-xs text-slate-500 sm:flex-row">
+        <span>© <span id="current-year"></span> BKK-Care · Dukungan IT Internal</span>
+        <span>Data aplikasi ini disimpan secara lokal pada browser.</span>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const CHECKLIST_KEY = "bkk-care-checklist-v1";
+      const REPORTS_KEY = "bkk-care-reports-v1";
+      const checkboxes = Array.from(document.querySelectorAll(".check-input"));
+      const progressBar = document.getElementById("progress-bar");
+      const progressText = document.getElementById("progress-text");
+      const healthCard = document.getElementById("health-card");
+      const healthStatus = document.getElementById("health-status");
+      const healthMessage = document.getElementById("health-message");
+      const healthIcon = document.getElementById("health-icon");
+      const healthDot = document.getElementById("health-dot");
+      const reportList = document.getElementById("report-list");
+      const form = document.getElementById("report-form");
+
+      document.getElementById("today-date").textContent = new Intl.DateTimeFormat("id-ID", {
+        weekday: "long", day: "numeric", month: "long", year: "numeric"
+      }).format(new Date());
+      document.getElementById("current-year").textContent = new Date().getFullYear();
+
+      function savedChecklist() {
+        const saved = JSON.parse(localStorage.getItem(CHECKLIST_KEY) || "{}");
+        return saved.date === new Date().toLocaleDateString("id-ID") ? saved.items || {} : {};
+      }
+
+      function readReports() {
+        return JSON.parse(localStorage.getItem(REPORTS_KEY) || "[]");
+      }
+
+      function updateHealth(completed) {
+        const allDone = completed === checkboxes.length;
+        const needsCheck = completed >= 2;
+        const theme = allDone
+          ? { border: "border-emerald-200", bg: "from-emerald-50", iconBg: "bg-emerald-100", text: "text-emerald-700", dot: "bg-emerald-500", label: "Sehat", icon: "✓", message: "Mantap! Semua checklist selesai, PC-mu siap bekerja." }
+          : needsCheck
+            ? { border: "border-amber-200", bg: "from-amber-50", iconBg: "bg-amber-100", text: "text-amber-700", dot: "bg-amber-500", label: "Perlu Dicek", icon: "!", message: "Sebagian checklist belum selesai. Luangkan waktu untuk memeriksanya." }
+            : { border: "border-rose-200", bg: "from-rose-50", iconBg: "bg-rose-100", text: "text-rose-700", dot: "bg-rose-500", label: "Bermasalah", icon: "!", message: "Checklist perawatan masih minim. Mulai periksa kondisi PC-mu hari ini." };
+
+        healthCard.className = "rounded-3xl border bg-gradient-to-br to-white p-5 shadow-card sm:p-6 " + theme.border + " " + theme.bg;
+        healthIcon.className = "grid h-12 w-12 place-items-center rounded-2xl text-2xl " + theme.iconBg + " " + theme.text;
+        healthIcon.textContent = theme.icon;
+        healthDot.className = "h-3 w-3 rounded-full " + theme.dot;
+        healthStatus.className = "text-2xl font-bold " + theme.text;
+        healthStatus.textContent = theme.label;
+        healthMessage.textContent = theme.message;
+      }
+
+      function updateChecklist() {
+        const completed = checkboxes.filter((input) => input.checked).length;
+        const saved = Object.fromEntries(checkboxes.map((input) => [input.value, input.checked]));
+        localStorage.setItem(CHECKLIST_KEY, JSON.stringify({
+          date: new Date().toLocaleDateString("id-ID"),
+          items: saved
+        }));
+        progressBar.style.width = (completed / checkboxes.length * 100) + "%";
+        progressBar.parentElement.setAttribute("aria-valuenow", String(completed));
+        progressText.textContent = completed + " dari " + checkboxes.length + " tugas selesai";
+        updateHealth(completed);
+      }
+
+      const checklist = savedChecklist();
+      checkboxes.forEach((input) => {
+        input.checked = checklist[input.value] === true;
+        input.addEventListener("change", updateChecklist);
+      });
+      updateChecklist();
+
+      function formatDate(value) {
+        return new Intl.DateTimeFormat("id-ID", {
+          day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
+        }).format(new Date(value));
+      }
+
+      function renderReports() {
+        const reports = readReports().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        const open = reports.filter((report) => !report.done).length;
+        const done = reports.length - open;
+        document.getElementById("open-count").textContent = open;
+        document.getElementById("done-count").textContent = done;
+        document.getElementById("report-summary").textContent = reports.length + (reports.length === 1 ? " laporan" : " laporan");
+        reportList.replaceChildren();
+
+        if (reports.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-5 py-12 text-center";
+          empty.innerHTML = '<span class="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-white text-2xl shadow-sm" aria-hidden="true">📭</span><p class="mt-3 font-semibold text-slate-700">Belum ada laporan masuk</p><p class="mt-1 text-sm text-slate-500">Laporan karyawan akan muncul di sini.</p>';
+          reportList.append(empty);
+          return;
+        }
+
+        reports.forEach((report) => {
+          const article = document.createElement("article");
+          article.className = "rounded-2xl border border-slate-200 p-4 sm:p-5";
+          const top = document.createElement("div");
+          top.className = "flex flex-col justify-between gap-3 sm:flex-row sm:items-start";
+          const info = document.createElement("div");
+          info.className = "min-w-0";
+          const title = document.createElement("h3");
+          title.className = "font-bold text-slate-800";
+          title.textContent = report.name + " · " + report.pcNumber;
+          const issue = document.createElement("p");
+          issue.className = "mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600";
+          issue.textContent = report.issue;
+          const stamp = document.createElement("p");
+          stamp.className = "mt-3 text-xs text-slate-400";
+          stamp.textContent = "Dilaporkan " + formatDate(report.createdAt);
+          info.append(title, issue, stamp);
+          const actionArea = document.createElement("div");
+          actionArea.className = "flex shrink-0 items-center gap-2";
+          const badge = document.createElement("span");
+          badge.className = report.done
+            ? "rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700"
+            : "rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700";
+          badge.textContent = report.done ? "Selesai" : "Menunggu";
+          actionArea.append(badge);
+          if (!report.done) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-500/10";
+            button.textContent = "Tandai selesai";
+            button.setAttribute("aria-label", "Tandai laporan dari " + report.name + " selesai");
+            button.addEventListener("click", () => {
+              const latest = readReports();
+              const match = latest.find((entry) => entry.id === report.id);
+              if (match) match.done = true;
+              localStorage.setItem(REPORTS_KEY, JSON.stringify(latest));
+              renderReports();
+            });
+            actionArea.append(button);
+          }
+          top.append(info, actionArea);
+          article.append(top);
+          reportList.append(article);
+        });
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+        const formData = new FormData(form);
+        const reports = readReports();
+        reports.push({
+          id: (window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2),
+          name: String(formData.get("name")).trim(),
+          pcNumber: String(formData.get("pcNumber")).trim(),
+          issue: String(formData.get("issue")).trim(),
+          createdAt: new Date().toISOString(),
+          done: false
+        });
+        localStorage.setItem(REPORTS_KEY, JSON.stringify(reports));
+        form.reset();
+        const message = document.getElementById("form-message");
+        message.textContent = "Laporan berhasil disimpan. Tim IT dapat melihatnya di Dashboard IT.";
+        message.className = "min-h-5 text-xs font-medium text-emerald-700";
+        renderReports();
+      });
+
+      const employeeTab = document.getElementById("employee-tab");
+      const adminTab = document.getElementById("admin-tab");
+      const employeeView = document.getElementById("employee-view");
+      const adminView = document.getElementById("admin-view");
+      function selectTab(isAdmin) {
+        employeeTab.setAttribute("aria-selected", String(!isAdmin));
+        adminTab.setAttribute("aria-selected", String(isAdmin));
+        employeeView.classList.toggle("hidden", isAdmin);
+        adminView.classList.toggle("hidden", !isAdmin);
+        if (isAdmin) renderReports();
+      }
+      employeeTab.addEventListener("click", () => selectTab(false));
+      adminTab.addEventListener("click", () => selectTab(true));
+      [employeeTab, adminTab].forEach((tab) => tab.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+          event.preventDefault();
+          const next = tab === employeeTab ? adminTab : employeeTab;
+          next.focus();
+          selectTab(next === adminTab);
+        }
+      }));
+      renderReports();
+    })();
+  </script>
+</body>
+</html>
