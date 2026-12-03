@@ -23,6 +23,7 @@
       }
     };
   </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     body { background: #f5f8fc; }
     input[type="checkbox"] { accent-color: #2563eb; }
@@ -55,6 +56,7 @@
     </header>
 
     <main class="mx-auto max-w-7xl px-4 pb-12 pt-7 sm:px-6 sm:pt-10 lg:px-8">
+      <div id="connection-notice" class="mb-5 hidden rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800" role="alert" aria-live="polite"></div>
       <section class="mb-7 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div>
           <p id="today-date" class="mb-2 text-sm font-semibold text-blue-700"></p>
@@ -77,11 +79,11 @@
               <div class="mt-5 grid gap-3 text-sm sm:grid-cols-2">
                 <div class="flex items-start gap-3 rounded-xl bg-white/10 p-3.5">
                   <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white/15 text-lg" aria-hidden="true">🛠️</span>
-                  <span><strong class="block font-semibold text-white">Jadwal maintenance</strong><span class="mt-0.5 block text-blue-100">Jumat, 16.00–17.00 · Ruang kerja</span></span>
+                  <span><strong class="block font-semibold text-white">Jadwal maintenance</strong><span id="maintenance-schedule" class="mt-0.5 block text-blue-100">Jumat, 16.00–17.00 · Ruang kerja</span></span>
                 </div>
                 <div class="flex items-start gap-3 rounded-xl bg-white/10 p-3.5">
                   <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white/15 text-lg" aria-hidden="true">💡</span>
-                  <span><strong class="block font-semibold text-white">Tips PC hari ini</strong><span class="mt-0.5 block text-blue-100">Simpan pekerjaan sebelum restart PC.</span></span>
+                  <span><strong class="block font-semibold text-white">Tips PC hari ini</strong><span id="daily-tip" class="mt-0.5 block text-blue-100">Simpan pekerjaan sebelum restart PC.</span></span>
                 </div>
               </div>
             </div>
@@ -105,36 +107,11 @@
                 <svg viewBox="0 0 24 24" fill="none" class="h-5 w-5"><path d="M9 5h10M9 12h10M9 19h10M4.5 5.5l1 1 2-2M4.5 12.5l1 1 2-2M4.5 19.5l1 1 2-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </span>
             </div>
-            <div class="mt-5 h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="Progres checklist" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
+            <div id="progress-container" class="mt-5 h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="Progres checklist" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
               <div id="progress-bar" class="h-full rounded-full bg-blue-600 transition-all duration-500" style="width:0%"></div>
             </div>
             <p id="progress-text" class="mt-2 text-xs font-medium text-slate-500">0 dari 4 tugas selesai</p>
-            <div class="mt-4 divide-y divide-slate-100">
-              <label class="check-row flex cursor-pointer items-center gap-3 py-3.5">
-                <input class="check-input h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300" type="checkbox" value="restart">
-                <span class="check-icon grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-slate-200 text-slate-400 transition" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" class="h-4 w-4"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-800">Restart PC</span><span class="block text-xs text-slate-500">Menyegarkan sistem dan menuntaskan proses tertunda</span></span>
-                <span class="sr-only">Tandai selesai: Restart PC</span>
-              </label>
-              <label class="check-row flex cursor-pointer items-center gap-3 py-3.5">
-                <input class="check-input h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300" type="checkbox" value="update">
-                <span class="check-icon grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-slate-200 text-slate-400 transition" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" class="h-4 w-4"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-800">Cek Windows Update</span><span class="block text-xs text-slate-500">Pastikan pembaruan keamanan sudah terpasang</span></span>
-                <span class="sr-only">Tandai selesai: Cek Windows Update</span>
-              </label>
-              <label class="check-row flex cursor-pointer items-center gap-3 py-3.5">
-                <input class="check-input h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300" type="checkbox" value="recycle">
-                <span class="check-icon grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-slate-200 text-slate-400 transition" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" class="h-4 w-4"><path d="m8 7 1-3h6l1 3m-9 0h10m-9 0 1 13h6l1-13M10 10v7m4-7v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-800">Bersihkan Recycle Bin</span><span class="block text-xs text-slate-500">Kosongkan file yang tidak lagi diperlukan</span></span>
-                <span class="sr-only">Tandai selesai: Bersihkan Recycle Bin</span>
-              </label>
-              <label class="check-row flex cursor-pointer items-center gap-3 py-3.5">
-                <input class="check-input h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300" type="checkbox" value="storage">
-                <span class="check-icon grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-slate-200 text-slate-400 transition" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" class="h-4 w-4"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5v-11ZM4 9h16m-4 7h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-800">Cek Storage</span><span class="block text-xs text-slate-500">Pastikan ruang penyimpanan masih mencukupi</span></span>
-                <span class="sr-only">Tandai selesai: Cek Storage</span>
-              </label>
-            </div>
+            <div id="checklist-items" class="mt-4 divide-y divide-slate-100"></div>
           </section>
 
           <div class="space-y-6">
@@ -161,11 +138,11 @@
               <form id="report-form" class="mt-5 space-y-4">
                 <div class="grid gap-4 sm:grid-cols-2">
                   <label class="block"><span class="mb-1.5 block text-xs font-semibold text-slate-700">Nama</span><input name="name" required maxlength="80" autocomplete="name" placeholder="Nama lengkap" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"></label>
-                  <label class="block"><span class="mb-1.5 block text-xs font-semibold text-slate-700">Nomor PC</span><input name="pcNumber" required maxlength="30" placeholder="Contoh: PC-042" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"></label>
+                  <label class="block"><span class="mb-1.5 block text-xs font-semibold text-slate-700">Nomor PC</span><input name="pcNumber" required maxlength="30" autocomplete="off" placeholder="Contoh: PC-042" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"></label>
                 </div>
                 <label class="block"><span class="mb-1.5 block text-xs font-semibold text-slate-700">Keluhan</span><textarea name="issue" required maxlength="500" rows="3" placeholder="Ceritakan kendala yang kamu alami..." class="w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"></textarea></label>
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <p id="form-message" class="min-h-5 text-xs text-slate-500" role="status" aria-live="polite">Laporan tersimpan di perangkat ini untuk ditinjau tim IT.</p>
+                  <p id="form-message" class="min-h-5 text-xs text-slate-500" role="status" aria-live="polite">Laporan dikirim ke Supabase saat koneksi tersedia.</p>
                   <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-600/20 transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/20">
                     Kirim laporan <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" aria-hidden="true"><path d="m21 3-7.5 18-3.6-7.9L2 9.5 21 3Zm0 0L10 13.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                   </button>
@@ -197,17 +174,27 @@
       </section>
       <footer class="mt-9 flex flex-col items-center justify-between gap-2 border-t border-slate-200 pt-5 text-xs text-slate-500 sm:flex-row">
         <span>© <span id="current-year"></span> BKK-Care · Dukungan IT Internal</span>
-        <span>Data aplikasi ini disimpan secara lokal pada browser.</span>
+        <span id="storage-mode">Menghubungkan ke Supabase…</span>
       </footer>
     </main>
   </div>
 
   <script>
     (() => {
+      const SUPABASE_URL = "https://dsbtqqitjoyqimodqnom.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_Z18oiVWCoNvpkbEccmi2Kg_JXyzYUlw";
       const CHECKLIST_KEY = "bkk-care-checklist-v1";
-      const REPORTS_KEY = "bkk-care-reports-v1";
-      const checkboxes = Array.from(document.querySelectorAll(".check-input"));
+      const SETTINGS_CACHE_KEY = "bkk-care-settings-cache-v1";
+      const REPORTS_CACHE_KEY = "bkk-care-reports-v1";
+      const PROFILE_KEY = "bkk-care-profile-v1";
+      const DEFAULT_SETTINGS = {
+        jadwal: "Jumat, 16.00–17.00 · Ruang kerja",
+        tips: "Simpan pekerjaan sebelum restart PC.",
+        checklist_items: ["Restart PC", "Cek Windows Update", "Bersihkan Recycle Bin", "Cek Storage"]
+      };
+      const checklistContainer = document.getElementById("checklist-items");
       const progressBar = document.getElementById("progress-bar");
+      const progressContainer = document.getElementById("progress-container");
       const progressText = document.getElementById("progress-text");
       const healthCard = document.getElementById("health-card");
       const healthStatus = document.getElementById("health-status");
@@ -216,24 +203,98 @@
       const healthDot = document.getElementById("health-dot");
       const reportList = document.getElementById("report-list");
       const form = document.getElementById("report-form");
+      const nameInput = form.elements.namedItem("name");
+      const pcNumberInput = form.elements.namedItem("pcNumber");
+      const notice = document.getElementById("connection-notice");
+      const fallbackReasons = new Set();
+      const supabaseClient = window.supabase
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+        : null;
+      let checkboxes = [];
+      let reports = readLocalReports();
+      let reportsRemoteAvailable = Boolean(supabaseClient);
 
       document.getElementById("today-date").textContent = new Intl.DateTimeFormat("id-ID", {
         weekday: "long", day: "numeric", month: "long", year: "numeric"
       }).format(new Date());
       document.getElementById("current-year").textContent = new Date().getFullYear();
 
+      function readJson(key, fallback) {
+        const value = localStorage.getItem(key);
+        return value ? JSON.parse(value) : fallback;
+      }
+
+      function readLocalReports() {
+        try {
+          const stored = readJson(REPORTS_CACHE_KEY, []);
+          return Array.isArray(stored) ? stored : [];
+        } catch (error) {
+          console.error("Cache laporan lokal tidak dapat dibaca:", error);
+          return [];
+        }
+      }
+
+      function showFallback(reason, error) {
+        fallbackReasons.add(reason);
+        if (error) console.error("Supabase " + reason + " gagal:", error);
+        notice.textContent = "Koneksi Supabase untuk " + Array.from(fallbackReasons).join(" dan ") + " gagal. Data fallback lokal digunakan pada perangkat ini.";
+        notice.classList.remove("hidden");
+        document.getElementById("storage-mode").textContent = "Menggunakan fallback lokal pada perangkat ini.";
+      }
+
+      function clearFallback(reason) {
+        fallbackReasons.delete(reason);
+        if (fallbackReasons.size === 0) {
+          notice.classList.add("hidden");
+          notice.textContent = "";
+          document.getElementById("storage-mode").textContent = "Data terhubung ke Supabase.";
+          return;
+        }
+        notice.textContent = "Koneksi Supabase untuk " + Array.from(fallbackReasons).join(" dan ") + " gagal. Data fallback lokal digunakan pada perangkat ini.";
+      }
+
       function savedChecklist() {
-        const saved = JSON.parse(localStorage.getItem(CHECKLIST_KEY) || "{}");
+        const saved = readJson(CHECKLIST_KEY, {});
         return saved.date === new Date().toLocaleDateString("id-ID") ? saved.items || {} : {};
       }
 
-      function readReports() {
-        return JSON.parse(localStorage.getItem(REPORTS_KEY) || "[]");
+      function checklistId(label, index) {
+        return label.trim().toLocaleLowerCase("id-ID") + "-" + index;
+      }
+
+      function renderChecklist(items) {
+        const saved = savedChecklist();
+        const checklistItems = items.map((label, index) => ({ id: checklistId(label, index), label }));
+        checklistContainer.replaceChildren();
+        checklistItems.forEach((item) => {
+          const row = document.createElement("label");
+          row.className = "check-row flex cursor-pointer items-center gap-3 py-3.5";
+          const input = document.createElement("input");
+          input.type = "checkbox";
+          input.value = item.id;
+          input.checked = saved[item.id] === true;
+          input.className = "check-input h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300";
+          input.addEventListener("change", updateChecklist);
+          const icon = document.createElement("span");
+          icon.className = "check-icon grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-slate-200 text-slate-400 transition";
+          icon.setAttribute("aria-hidden", "true");
+          icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" class="h-4 w-4"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+          const title = document.createElement("span");
+          title.className = "min-w-0 flex-1 text-sm font-semibold text-slate-800";
+          title.textContent = item.label;
+          const accessible = document.createElement("span");
+          accessible.className = "sr-only";
+          accessible.textContent = "Tandai selesai: " + item.label;
+          row.append(input, icon, title, accessible);
+          checklistContainer.append(row);
+        });
+        checkboxes = Array.from(checklistContainer.querySelectorAll(".check-input"));
+        updateChecklist();
       }
 
       function updateHealth(completed) {
         const allDone = completed === checkboxes.length;
-        const needsCheck = completed >= 2;
+        const needsCheck = completed / checkboxes.length >= 0.5;
         const theme = allDone
           ? { border: "border-emerald-200", bg: "from-emerald-50", iconBg: "bg-emerald-100", text: "text-emerald-700", dot: "bg-emerald-500", label: "Sehat", icon: "✓", message: "Mantap! Semua checklist selesai, PC-mu siap bekerja." }
           : needsCheck
@@ -257,31 +318,94 @@
           items: saved
         }));
         progressBar.style.width = (completed / checkboxes.length * 100) + "%";
-        progressBar.parentElement.setAttribute("aria-valuenow", String(completed));
+        progressContainer.setAttribute("aria-valuemax", String(checkboxes.length));
+        progressContainer.setAttribute("aria-valuenow", String(completed));
         progressText.textContent = completed + " dari " + checkboxes.length + " tugas selesai";
         updateHealth(completed);
       }
 
-      const checklist = savedChecklist();
-      checkboxes.forEach((input) => {
-        input.checked = checklist[input.value] === true;
-        input.addEventListener("change", updateChecklist);
-      });
-      updateChecklist();
+      function normalizeSettings(row) {
+        if (!row || typeof row.jadwal !== "string" || typeof row.tips !== "string" ||
+            !Array.isArray(row.checklist_items) ||
+            row.checklist_items.some((item) => typeof item !== "string") ||
+            row.checklist_items.length === 0) {
+          throw new Error("Format pengaturan_sistem tidak sesuai.");
+        }
+        return { jadwal: row.jadwal, tips: row.tips, checklist_items: row.checklist_items };
+      }
+
+      function cachedSettings() {
+        try {
+          return normalizeSettings(readJson(SETTINGS_CACHE_KEY, DEFAULT_SETTINGS));
+        } catch (error) {
+          console.error("Cache pengaturan lokal tidak valid:", error);
+          return DEFAULT_SETTINGS;
+        }
+      }
+
+      function applySettings(settings) {
+        document.getElementById("maintenance-schedule").textContent = settings.jadwal;
+        document.getElementById("daily-tip").textContent = settings.tips;
+        renderChecklist(settings.checklist_items);
+      }
+
+      async function loadSettings() {
+        if (!supabaseClient) {
+          showFallback("pengaturan", new Error("Supabase JS CDN tidak tersedia."));
+          applySettings(cachedSettings());
+          return;
+        }
+        const { data, error } = await supabaseClient
+          .from("pengaturan_sistem")
+          .select("jadwal,tips,checklist_items")
+          .eq("id", 1)
+          .single();
+        if (error) {
+          showFallback("pengaturan", error);
+          applySettings(cachedSettings());
+          return;
+        }
+        try {
+          const settings = normalizeSettings(data);
+          localStorage.setItem(SETTINGS_CACHE_KEY, JSON.stringify(settings));
+          applySettings(settings);
+          clearFallback("pengaturan");
+        } catch (error) {
+          showFallback("pengaturan", error);
+          applySettings(cachedSettings());
+        }
+      }
+
+      function normalizeReport(row) {
+        return {
+          id: row.id,
+          name: row.nama,
+          pcNumber: row.nomor_pc,
+          issue: row.keluhan,
+          createdAt: row.created_at,
+          status: row.status || "Menunggu",
+          done: String(row.status || "").toLocaleLowerCase("id-ID") === "selesai"
+        };
+      }
+
+      function cacheReports() {
+        localStorage.setItem(REPORTS_CACHE_KEY, JSON.stringify(reports));
+      }
 
       function formatDate(value) {
-        return new Intl.DateTimeFormat("id-ID", {
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? "Waktu tidak tersedia" : new Intl.DateTimeFormat("id-ID", {
           day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
-        }).format(new Date(value));
+        }).format(date);
       }
 
       function renderReports() {
-        const reports = readReports().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        reports.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
         const open = reports.filter((report) => !report.done).length;
         const done = reports.length - open;
         document.getElementById("open-count").textContent = open;
         document.getElementById("done-count").textContent = done;
-        document.getElementById("report-summary").textContent = reports.length + (reports.length === 1 ? " laporan" : " laporan");
+        document.getElementById("report-summary").textContent = reports.length + " laporan";
         reportList.replaceChildren();
 
         if (reports.length === 0) {
@@ -315,7 +439,7 @@
           badge.className = report.done
             ? "rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700"
             : "rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700";
-          badge.textContent = report.done ? "Selesai" : "Menunggu";
+          badge.textContent = report.done ? "Selesai" : report.status || "Menunggu";
           actionArea.append(badge);
           if (!report.done) {
             const button = document.createElement("button");
@@ -323,13 +447,7 @@
             button.className = "rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-500/10";
             button.textContent = "Tandai selesai";
             button.setAttribute("aria-label", "Tandai laporan dari " + report.name + " selesai");
-            button.addEventListener("click", () => {
-              const latest = readReports();
-              const match = latest.find((entry) => entry.id === report.id);
-              if (match) match.done = true;
-              localStorage.setItem(REPORTS_KEY, JSON.stringify(latest));
-              renderReports();
-            });
+            button.addEventListener("click", () => updateReportStatus(report));
             actionArea.append(button);
           }
           top.append(info, actionArea);
@@ -338,25 +456,126 @@
         });
       }
 
-      form.addEventListener("submit", (event) => {
+      async function loadReports() {
+        if (!supabaseClient) {
+          reportsRemoteAvailable = false;
+          showFallback("laporan", new Error("Supabase JS CDN tidak tersedia."));
+          renderReports();
+          return;
+        }
+        const { data, error } = await supabaseClient
+          .from("laporan_kendala")
+          .select("id,nama,nomor_pc,keluhan,status,created_at")
+          .order("created_at", { ascending: false });
+        if (error) {
+          reportsRemoteAvailable = false;
+          showFallback("laporan", error);
+          reports = readLocalReports();
+          renderReports();
+          return;
+        }
+        reportsRemoteAvailable = true;
+        reports = data.map(normalizeReport);
+        cacheReports();
+        renderReports();
+        clearFallback("laporan");
+      }
+
+      async function updateReportStatus(report) {
+        if (reportsRemoteAvailable && supabaseClient) {
+          const { data, error } = await supabaseClient
+            .from("laporan_kendala")
+            .update({ status: "Selesai" })
+            .eq("id", report.id)
+            .select("id,nama,nomor_pc,keluhan,status,created_at")
+            .single();
+          if (error) {
+            reportsRemoteAvailable = false;
+            showFallback("laporan", error);
+          } else {
+            const updated = normalizeReport(data);
+            reports = reports.map((entry) => entry.id === report.id ? updated : entry);
+            cacheReports();
+            renderReports();
+            return;
+          }
+        }
+        reports = reports.map((entry) => entry.id === report.id
+          ? { ...entry, status: "Selesai", done: true }
+          : entry);
+        cacheReports();
+        renderReports();
+      }
+
+      function saveProfile() {
+        localStorage.setItem(PROFILE_KEY, JSON.stringify({
+          name: nameInput.value.trim(),
+          pcNumber: pcNumberInput.value.trim()
+        }));
+      }
+
+      const profile = readJson(PROFILE_KEY, {});
+      nameInput.value = profile.name || "";
+      pcNumberInput.value = profile.pcNumber || "";
+      nameInput.addEventListener("input", saveProfile);
+      pcNumberInput.addEventListener("input", saveProfile);
+
+      form.addEventListener("submit", async (event) => {
         event.preventDefault();
         if (!form.reportValidity()) return;
+        const submitButton = form.querySelector('button[type="submit"]');
+        submitButton.disabled = true;
         const formData = new FormData(form);
-        const reports = readReports();
-        reports.push({
-          id: (window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2),
+        const reportInput = {
           name: String(formData.get("name")).trim(),
           pcNumber: String(formData.get("pcNumber")).trim(),
-          issue: String(formData.get("issue")).trim(),
+          issue: String(formData.get("issue")).trim()
+        };
+        saveProfile();
+        const message = document.getElementById("form-message");
+
+        if (reportsRemoteAvailable && supabaseClient) {
+          const { data, error } = await supabaseClient
+            .from("laporan_kendala")
+            .insert({
+              nama: reportInput.name,
+              nomor_pc: reportInput.pcNumber,
+              keluhan: reportInput.issue
+            })
+            .select("id,nama,nomor_pc,keluhan,status,created_at")
+            .single();
+          if (error) {
+            reportsRemoteAvailable = false;
+            showFallback("laporan", error);
+          } else {
+            reports.unshift(normalizeReport(data));
+            cacheReports();
+            renderReports();
+            message.textContent = "Laporan berhasil dikirim ke Supabase dan dapat dilihat tim IT.";
+            message.className = "min-h-5 text-xs font-medium text-emerald-700";
+            form.reset();
+            nameInput.value = reportInput.name;
+            pcNumberInput.value = reportInput.pcNumber;
+            submitButton.disabled = false;
+            return;
+          }
+        }
+
+        reports.unshift({
+          id: "local-" + Date.now() + "-" + Math.random().toString(36).slice(2),
+          ...reportInput,
           createdAt: new Date().toISOString(),
+          status: "Menunggu",
           done: false
         });
-        localStorage.setItem(REPORTS_KEY, JSON.stringify(reports));
-        form.reset();
-        const message = document.getElementById("form-message");
-        message.textContent = "Laporan berhasil disimpan. Tim IT dapat melihatnya di Dashboard IT.";
-        message.className = "min-h-5 text-xs font-medium text-emerald-700";
+        cacheReports();
         renderReports();
+        message.textContent = "Laporan disimpan lokal sementara; belum terkirim ke Supabase.";
+        message.className = "min-h-5 text-xs font-medium text-amber-700";
+        form.reset();
+        nameInput.value = reportInput.name;
+        pcNumberInput.value = reportInput.pcNumber;
+        submitButton.disabled = false;
       });
 
       const employeeTab = document.getElementById("employee-tab");
@@ -368,7 +587,7 @@
         adminTab.setAttribute("aria-selected", String(isAdmin));
         employeeView.classList.toggle("hidden", isAdmin);
         adminView.classList.toggle("hidden", !isAdmin);
-        if (isAdmin) renderReports();
+        if (isAdmin) loadReports();
       }
       employeeTab.addEventListener("click", () => selectTab(false));
       adminTab.addEventListener("click", () => selectTab(true));
@@ -380,7 +599,15 @@
           selectTab(next === adminTab);
         }
       }));
+
+      applySettings(cachedSettings());
       renderReports();
+      if (!supabaseClient) {
+        showFallback("pengaturan dan laporan", new Error("Supabase JS CDN tidak tersedia."));
+      } else {
+        loadSettings();
+        loadReports();
+      }
     })();
   </script>
 </body>
